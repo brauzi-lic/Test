@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "MINDA",
+    "slug": "minda",
+    "scheme": "minda",
+    "version": "0.0.0",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["web"],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": ["expo-router"]
+  }
+}

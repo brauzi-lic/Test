@@ -1,0 +1,19 @@
+# Git hooks. Install once per clone: pnpm exec lefthook install
+# (lefthook's own postinstall is disabled in pnpm-workspace.yaml, so it never runs implicitly.)
+
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: '*.{js,mjs,cjs,ts,tsx,json,md,yml,yaml}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    lint:
+      glob: '*.{js,mjs,ts,tsx}'
+      run: pnpm exec eslint --fix {staged_files}
+      stage_fixed: true
+
+pre-push:
+  commands:
+    check:
+      run: pnpm turbo run lint typecheck test --affected && pnpm boundaries

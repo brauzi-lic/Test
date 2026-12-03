@@ -1,0 +1,38 @@
+{
+  "name": "@minda/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/entry/node.ts",
+    "start": "node dist/node.mjs",
+    "build": "tsdown",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "catalog:",
+    "@minda/access": "workspace:*",
+    "@minda/contract": "workspace:*",
+    "@minda/db": "workspace:*",
+    "@minda/fdp": "workspace:*",
+    "@minda/flags": "workspace:*",
+    "@minda/jobs": "workspace:*",
+    "@minda/logger": "workspace:*",
+    "@minda/schemas": "workspace:*",
+    "@minda/services": "workspace:*",
+    "@minda/storage": "workspace:*",
+    "@orpc/openapi": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/zod": "catalog:",
+    "hono": "catalog:",
+    "jose": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@minda/tsconfig": "workspace:*",
+    "tsdown": "catalog:",
+    "vitest": "catalog:"
+  }
+}

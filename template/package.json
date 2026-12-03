@@ -1,0 +1,42 @@
+{
+  "name": "minda",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24.11.0 <25"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "e2e": "turbo run e2e",
+    "check": "turbo run lint typecheck test && pnpm boundaries && pnpm sherif && pnpm format:check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "boundaries": "turbo boundaries",
+    "knip": "knip",
+    "sherif": "sherif",
+    "gen": "turbo gen",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down --volumes",
+    "db:generate": "pnpm --filter @minda/db db:generate",
+    "db:migrate": "pnpm --filter @minda/db db:migrate",
+    "contract:openapi": "pnpm --filter @minda/contract openapi"
+  },
+  "devDependencies": {
+    "@minda/eslint-config": "workspace:*",
+    "@turbo/gen": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "knip": "catalog:",
+    "lefthook": "catalog:",
+    "prettier": "catalog:",
+    "sherif": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  }
+}

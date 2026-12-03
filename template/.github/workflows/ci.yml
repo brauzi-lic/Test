@@ -1,0 +1,45 @@
+# One build gate for pushes to main and every pull request. Grow this into separate
+# jobs (e2e, contract drift, Bruno, deploy) as environments arrive.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Third-party actions are pinned to commit SHAs; Renovate keeps them current.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Use the JFrog npm registry
+        run: |
+          echo "registry=https://jfrog.lic.co.nz/artifactory/api/npm/npm/" >> ~/.npmrc
+          echo "//jfrog.lic.co.nz/artifactory/api/npm/npm/:_authToken=${JFROG_NPM_TOKEN}" >> ~/.npmrc
+        env:
+          JFROG_NPM_TOKEN: ${{ secrets.JFROG_NPM_TOKEN }}
+
+      # Frozen: nothing resolves that isn't in the reviewed lockfile, and pnpm re-checks
+      # the lockfile against the supply-chain policies in pnpm-workspace.yaml.
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm turbo run lint typecheck test build
+      - run: pnpm boundaries
+      - run: pnpm format:check

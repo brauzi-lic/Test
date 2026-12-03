@@ -1,0 +1,4 @@
+{
+  "extends": "@minda/tsconfig/react.json",
+  "include": ["src", "scripts", "tests", "*.ts"]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "minimumReleaseAge": "10 days",
+  "internalChecksFilter": "strict",
+  "rangeStrategy": "bump",
+  "packageRules": [
+    {
+      "description": "oRPC packages move in lockstep",
+      "matchPackageNames": ["@orpc/**"],
+      "groupName": "oRPC"
+    },
+    {
+      "description": "Expo SDK upgrades follow expo/bundledNativeModules.json, not individual bumps",
+      "matchPackageNames": [
+        "expo",
+        "expo-*",
+        "@expo/**",
+        "react",
+        "react-dom",
+        "react-native",
+        "react-native-*",
+        "@types/react"
+      ],
+      "groupName": "Expo SDK",
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    },
+    {
+      "description": "Toolchain",
+      "matchPackageNames": [
+        "typescript",
+        "typescript-eslint",
+        "eslint",
+        "@eslint/**",
+        "prettier",
+        "turbo",
+        "@turbo/**"
+      ],
+      "groupName": "toolchain"
+    }
+  ]
+}

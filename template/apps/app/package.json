@@ -1,0 +1,41 @@
+{
+  "name": "@minda/app",
+  "version": "0.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start --web --port 8081",
+    "build": "expo export --platform web --output-dir dist",
+    "serve": "expo serve --port 8082",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@auth0/auth0-react": "catalog:",
+    "@expo/metro-runtime": "catalog:",
+    "@minda/api-client": "workspace:*",
+    "@minda/contract": "workspace:*",
+    "@minda/schemas": "workspace:*",
+    "@minda/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "expo": "catalog:",
+    "expo-constants": "catalog:",
+    "expo-linking": "catalog:",
+    "expo-router": "catalog:",
+    "expo-status-bar": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "react-native-web": "catalog:",
+    "zod": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@minda/tsconfig": "workspace:*",
+    "@types/react": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {},
+    "apps/api": { "entry": ["src/entry/*.ts"] },
+    "apps/app": { "entry": ["app/**/*.tsx"] },
+    "packages/*": {},
+    "tooling/fdp-mock": { "entry": ["server.ts"] },
+    "tooling/e2e": {}
+  },
+  "ignoreDependencies": ["@minda/tsconfig"]
+}

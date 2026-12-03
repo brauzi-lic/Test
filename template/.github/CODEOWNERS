@@ -1,0 +1,20 @@
+# Ownership follows the layout: layers are folders (packages/<layer>), domains are
+# folders inside each layer (src/<domain>). So one team can own a domain across every
+# layer with a single pattern per layer. Team handles below are placeholders.
+
+*                                   @lic-nz/minda-platform
+
+# Supply chain and build: every dependency change gets a reviewer.
+/pnpm-workspace.yaml                @lic-nz/minda-platform
+/pnpm-lock.yaml                     @lic-nz/minda-platform
+/turbo.json                         @lic-nz/minda-platform
+/.github/                           @lic-nz/minda-platform
+
+# The API contract is what other teams build clients from.
+/packages/contract/                 @lic-nz/minda-platform
+
+# Per-domain ownership, once a domain has a team. For example:
+# /packages/*/src/land-and-feed/                 @lic-nz/minda-land-and-feed
+# /packages/contract/src/*/land-and-feed.ts      @lic-nz/minda-land-and-feed
+# /apps/api/src/orpc/routes/*/land-and-feed.ts   @lic-nz/minda-land-and-feed
+# /apps/app/app/(land-and-feed)/                 @lic-nz/minda-land-and-feed

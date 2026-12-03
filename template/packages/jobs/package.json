@@ -1,0 +1,22 @@
+{
+  "name": "@minda/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@minda/logger": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@minda/tsconfig": "workspace:*",
+    "vitest": "catalog:"
+  }
+}

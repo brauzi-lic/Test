@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {},
+    "lint": {},
+    "test": {},
+    "e2e": {
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  },
+  "boundaries": {
+    "tags": {
+      "layer:schemas": {
+        "dependencies": { "allow": ["tooling"] }
+      },
+      "layer:contract": {
+        "dependencies": { "allow": ["tooling", "layer:schemas"] }
+      },
+      "layer:domain": {
+        "dependencies": { "allow": ["tooling", "layer:schemas"] }
+      },
+      "layer:infra": {
+        "dependencies": { "allow": ["tooling", "layer:schemas", "layer:infra"] }
+      },
+      "layer:services": {
+        "dependencies": { "allow": ["tooling", "layer:schemas", "layer:domain", "layer:infra"] }
+      },
+      "layer:client": {
+        "dependencies": { "allow": ["tooling", "layer:schemas", "layer:contract", "layer:client"] }
+      },
+      "app:server": {
+        "dependencies": { "deny": ["layer:client", "app:client"] }
+      },
+      "app:client": {
+        "dependencies": { "deny": ["layer:services", "layer:infra", "app:server"] }
+      }
+    }
+  }
+}

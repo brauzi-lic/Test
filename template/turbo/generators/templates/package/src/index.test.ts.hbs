@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest'
+import { name } from './index.ts'
+
+describe('@minda/{{ name }}', () => {
+  it('exports its name', () => {
+    expect(name).toBe('@minda/{{ name }}')
+  })
+})

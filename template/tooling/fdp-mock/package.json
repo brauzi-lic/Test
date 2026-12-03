@@ -1,0 +1,15 @@
+{
+  "name": "@minda/fdp-mock",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local stand-in for the FDP API. Zero dependencies so it runs in a plain Node container.",
+  "scripts": {
+    "start": "node --watch server.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@minda/tsconfig": "workspace:*"
+  }
+}

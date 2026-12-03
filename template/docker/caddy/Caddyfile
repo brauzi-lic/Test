@@ -1,0 +1,34 @@
+# Local reverse proxy: every service on http://<name>.localhost. Browsers, curl and
+# systemd-resolved all resolve *.localhost to 127.0.0.1, so no hosts-file edits or
+# sudo are needed. HTTP only, so no local CA has to be trusted.
+{
+	auto_https off
+	admin off
+}
+
+# Served from the host by `pnpm dev`.
+http://app.localhost {
+	reverse_proxy host.docker.internal:8081
+}
+
+http://api.localhost {
+	reverse_proxy host.docker.internal:3000
+}
+
+# Served from containers.
+http://pgadmin.localhost {
+	reverse_proxy pgadmin:80
+}
+
+http://s3.localhost {
+	reverse_proxy s3:9000
+}
+
+http://s3-console.localhost {
+	redir / /rustfs/console/
+	reverse_proxy s3:9001
+}
+
+http://fdp.localhost {
+	reverse_proxy fdp-mock:4010
+}

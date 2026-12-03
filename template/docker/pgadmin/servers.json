@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "MINDA (local)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "minda",
+      "Username": "minda",
+      "PassFile": "/var/lib/pgadmin/pgpass",
+      "SSLMode": "prefer"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@minda/{{ name }}",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "{{ description }}",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@minda/tsconfig": "workspace:*",
+    "vitest": "catalog:"
+  }
+}

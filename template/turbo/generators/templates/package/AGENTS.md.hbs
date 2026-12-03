@@ -1,0 +1,7 @@
+# @minda/{{ name }}
+
+{{ description }}
+
+- Layer: `{{ layer }}`. What it may import is set in the root `turbo.json` (`pnpm boundaries`).
+- Public API is `src/index.ts`. Other packages import only from there.
+- One folder per domain under `src/` once there is more than one.

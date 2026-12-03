@@ -1,0 +1,7 @@
+{
+  "extends": "@minda/tsconfig/react.json",
+  "compilerOptions": {
+    "types": ["expo/types"]
+  },
+  "include": ["app", "src", "*.ts", "expo-env.d.ts", ".expo/types/**/*.ts"]
+}

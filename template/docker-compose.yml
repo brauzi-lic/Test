@@ -1,0 +1,122 @@
+# Local infrastructure. The API and the app run on the host (`pnpm dev`); everything
+# they depend on runs here. Start with `pnpm infra:up`, stop with `pnpm infra:down`.
+# Images come through JFrog (DOCKER_HUB_MIRROR); see docs/local-development.md.
+name: minda
+
+services:
+  # Docker Hardened Image, as the data platform uses. Every postgis/postgis image is
+  # currently refused by JFrog Curation (CVE-2026-135844, no fixed version), so PostGIS
+  # arrives with the first migration that needs it, once an allowed image exists.
+  postgres:
+    image: ${DOCKER_HARDENED_MIRROR:-jfrog.lic.co.nz/docker-remote-docker-hub-hardened}/postgres:17-debian13
+    environment:
+      POSTGRES_USER: minda
+      POSTGRES_PASSWORD: minda
+      POSTGRES_DB: minda
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'minda', '-d', 'minda']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Opens straight into the local database: the server is pre-registered and the
+  # password file is written at startup, so there is no login or connection setup.
+  pgadmin:
+    image: ${DOCKER_HUB_MIRROR:-jfrog.lic.co.nz/docker-remote-docker-hub}/dpage/pgadmin4:9
+    entrypoint: ['/bin/sh', '/minda/entrypoint.sh']
+    environment:
+      PGADMIN_DEFAULT_EMAIL: dev@lic.co.nz
+      PGADMIN_DEFAULT_PASSWORD: minda
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+      PGADMIN_SERVER_JSON_FILE: /minda/servers.json
+    volumes:
+      - ./docker/pgadmin:/minda:ro
+      - pgadmin-data:/var/lib/pgadmin
+    ports:
+      - '${PGADMIN_PORT:-5050}:80'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # S3 stand-in: RustFS, an S3-compatible server with a MinIO-style console and `rc`
+  # client. MinIO's community images are no longer on Docker Hub. The app only needs an
+  # S3 endpoint, so any S3-compatible server can replace this one.
+  s3:
+    image: ${DOCKER_HUB_MIRROR:-jfrog.lic.co.nz/docker-remote-docker-hub}/rustfs/rustfs:1.0.6
+    environment:
+      RUSTFS_ACCESS_KEY: minda
+      RUSTFS_SECRET_KEY: minda-local-secret
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+    ports:
+      - '${S3_API_PORT:-9000}:9000'
+      - '${S3_CONSOLE_PORT:-9001}:9001'
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:9000/health']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Creates the app's bucket (idempotent), then exits.
+  s3-init:
+    image: ${DOCKER_HUB_MIRROR:-jfrog.lic.co.nz/docker-remote-docker-hub}/rustfs/rustfs:1.0.6
+    entrypoint:
+      - /bin/sh
+      - -c
+      - rc alias set local http://s3:9000 minda minda-local-secret && rc bucket create --ignore-existing local/${S3_BUCKET:-minda-local}
+    depends_on:
+      s3:
+        condition: service_healthy
+    restart: 'no'
+
+  fdp-mock:
+    image: ${DOCKER_HUB_MIRROR:-jfrog.lic.co.nz/docker-remote-docker-hub}/library/node:24-alpine
+    command: ['node', '/srv/server.ts']
+    environment:
+      PORT: '4010'
+    volumes:
+      - ./tooling/fdp-mock/server.ts:/srv/server.ts:ro
+    ports:
+      - '${FDP_MOCK_PORT:-4010}:4010'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:4010/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # http://<service>.localhost for everything (docker/caddy/Caddyfile). Plain HTTP, so
+  # no local CA has to be trusted. Set PROXY_PORT=8080 if port 80 can't be bound
+  # (rootless Docker); URLs then become http://app.localhost:8080 and so on.
+  caddy:
+    image: ${DOCKER_HUB_MIRROR:-jfrog.lic.co.nz/docker-remote-docker-hub}/library/caddy:2-alpine
+    ports:
+      - '${PROXY_PORT:-80}:80'
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    depends_on:
+      pgadmin:
+        condition: service_started
+      fdp-mock:
+        condition: service_healthy
+      # Also lets `up --wait` accept s3-init's normal exit.
+      s3-init:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:
+  pgadmin-data:
+  s3-data:

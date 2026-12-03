@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+**/dist/
+**/coverage/
+**/.turbo/
+**/.expo/
+**/test-results/
+**/playwright-report/
+packages/db/drizzle/meta/
+packages/contract/openapi/
+turbo/generators/templates/

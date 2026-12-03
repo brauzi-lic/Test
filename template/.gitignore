@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Turborepo
+.turbo/
+
+# Expo
+.expo/
+web-build/
+expo-env.d.ts
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+
+# Environment (commit the .example files only)
+.env
+.env.*
+!.env.example
+
+# Logs and OS noise
+*.log
+.DS_Store
+Thumbs.db
+
+# Editors (shared settings are committed)
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+tooling/clients/out/

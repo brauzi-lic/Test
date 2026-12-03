@@ -1,0 +1,31 @@
+{
+  "name": "@minda/services",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./system": "./src/system/index.ts",
+    "./session": "./src/session/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@minda/access": "workspace:*",
+    "@minda/db": "workspace:*",
+    "@minda/domain": "workspace:*",
+    "@minda/fdp": "workspace:*",
+    "@minda/flags": "workspace:*",
+    "@minda/jobs": "workspace:*",
+    "@minda/logger": "workspace:*",
+    "@minda/schemas": "workspace:*",
+    "@minda/storage": "workspace:*"
+  },
+  "devDependencies": {
+    "@minda/tsconfig": "workspace:*",
+    "vitest": "catalog:"
+  }
+}
