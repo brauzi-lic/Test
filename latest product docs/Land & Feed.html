@@ -1,0 +1,1866 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Land & Feed</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: operational split workspace (map | feed position), archive pages feel like a separate place. Navy + pasture green on a pale, slightly green-tinted ground. */
+:root{
+  --bar-ink:#FFFFFF;
+  --bar:#0A78BE;
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F4F6F9; --line:#E2E7EE; --line-strong:#C9D2DD;
+  --ink:#0B2346; --ink-2:#4B5C72; --ink-3:#8592A3;
+  --brand:#0A78BE; --brand-ink:#FFFFFF; --brand-soft:#E1EDF8; --brand-hover:#08649F;
+  --accent:#3A9A63; --accent-soft:#E8F5EC; --accent-ink:#22744A;
+  --warn-bg:#FFF6EC; --warn-line:#F8D9B8; --warn-ink:#94501A;
+  --danger:#B42318; --danger-soft:#FDEFED;
+  --g-lo:#F1F6D6; --g-mid:#86C77E; --g-hi:#2E8B57; --low:#F6A462; --low-line:#D9782E;
+  --nocover:#DFE4E6; --nocover-ink:#4A575E; --hatch:#AAB6BD; --hatch-bg:#F7F9FA;
+  --on-strong:#FFFFFF; --on-light:#173322;
+  --land:#F6F8F4; --race:#E4DFD3; --water:#B5D7E8; --sel:#0B2346;
+  --shadow:none;
+  --shadow-pop:0 4px 12px rgba(20,50,70,.08),0 16px 36px rgba(20,50,70,.12);
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:12px;
+}
+:root[data-lf="dark"]{
+  --bg:#0F1C23; --surface:#15252E; --surface-2:#1B2E38; --line:#26404F; --line-strong:#36536A;
+  --ink:#E6EFF3; --ink-2:#A9BBC6; --ink-3:#7F949F;
+  --brand:#5DB4EA; --brand-ink:#08202F; --brand-soft:#173449; --brand-hover:#7FC5F0;
+  --accent:#62C68A; --accent-soft:#173C28; --accent-ink:#8FDDAE;
+  --warn-bg:#37250F; --warn-line:#6B4624; --warn-ink:#F6BE8E;
+  --danger:#F27C70; --danger-soft:#3A1A17;
+  --nocover:#4D5A60; --nocover-ink:#E1E7EA; --hatch:#64757F; --hatch-bg:#1F2C33;
+  --land:#18291F; --race:#322E27; --water:#2E5A76; --sel:#FFFFFF; --low-line:#F6A462;
+  --bar:#0D3D5E; --bar-ink:#FFFFFF;
+  --shadow:none; --shadow-pop:0 4px 10px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+html,body{height:100%}
+:root{color-scheme:light}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;font-weight:500;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}
+.app{height:100%;display:flex;flex-direction:column}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px;color:var(--bar-ink);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--bar)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:600;font-size:18px;color:var(--bar-ink)}
+.brand svg{width:28px;height:28px}
+.farmname{color:var(--bar-ink);font-weight:500;padding-left:14px;border-left:1px solid rgba(255,255,255,.35)}
+.topbar .chip{background:rgba(255,255,255,.16);color:var(--bar-ink);border-color:rgba(255,255,255,.3)}
+.topbar .btn.ghost{color:var(--bar-ink)}
+.topbar .btn.ghost:hover{background:rgba(255,255,255,.14)}
+.imgbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:3px 10px 3px 4px;font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.imgbtn i{width:28px;height:16px;border-radius:999px;background:var(--line-strong);position:relative;transition:background .15s}
+.imgbtn i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--surface);transition:left .15s}
+.imgbtn[aria-pressed="true"] i{background:var(--brand)}
+.imgbtn[aria-pressed="true"] i::after{left:14px}
+#map.imagery .pdk polygon{stroke:rgba(255,255,255,.85)}
+#map.imagery .pl-name,#map.imagery .pl-val{paint-order:stroke;stroke:var(--halo);stroke-width:5px;stroke-linejoin:round}
+#map.imagery .feature-label{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:4px}
+.zoomctl{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.zoomctl button{width:36px;height:36px;border:0;background:var(--surface);color:var(--ink);font-size:20px;font-weight:500;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zoomctl button+button{border-top:1px solid var(--line)}
+.zoomctl button:hover:not(:disabled){background:var(--surface-2)}
+.zoomctl button:disabled{color:var(--ink-3);cursor:default}
+.zoomctl svg{width:17px;height:17px}
+#map.zoomed{cursor:grab}
+#map.panning{cursor:grabbing}
+.themebtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:var(--bar-ink);border-radius:999px;padding:3px 10px 3px 6px;font-size:12px;font-weight:600;cursor:pointer}
+.themebtn:hover{background:rgba(255,255,255,.22)}
+.themebtn svg{width:15px;height:15px}
+.topbar .muted{color:var(--bar-ink)!important;opacity:.85}
+.topbar .spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.chip.ok{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.chip.bad{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.chip.base{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.chip.hist{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface);padding:7px 13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.primary:hover{background:var(--brand-hover)}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.sm{padding:4px 9px;font-size:12.5px;border-radius:7px}
+.btn svg{width:16px;height:16px;flex:none}
+/* secondary navigation cue shared by Edit farm + Pasture & Feed Records */
+.secnav{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:8px;border:1px dashed var(--line-strong);background:transparent;color:var(--ink-2);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.secnav:hover{color:var(--ink);border-style:solid;background:var(--surface-2)}
+.secnav svg{width:15px;height:15px}
+
+/* position context bar spanning both panes */
+.ctxbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ctxbar .ctx{flex:1;min-width:220px}
+.ctxbar .ctx b{font-size:18px}
+.ctxbar.hist .ctx{color:var(--warn-ink)}
+.ctxbar .histpill{display:inline-flex;align-items:center;gap:8px;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:999px;padding:3px 4px 3px 12px;font-size:12.5px;font-weight:600}
+.ctxbar .fresh{flex-basis:100%;padding:8px 12px}
+.side-toolbar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.side-toolbar .spacer{flex:1}
+.side-actions{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 0}
+.btn.tool{background:var(--brand-soft);color:var(--brand);border-color:transparent;padding:6px 10px;font-size:13px}
+.side-toolbar .secnav{padding:5px 9px;font-size:12.5px}
+.btn.tool:hover{filter:brightness(.97);background:var(--brand-soft)}
+.btn.tool.main{background:var(--brand);color:var(--brand-ink)}
+.btn.tool.main:hover{background:var(--brand-hover);filter:none}
+.wedge .target-line{stroke:var(--brand);stroke-width:2.2;stroke-linecap:round}
+.wedge .target-lab{fill:var(--brand);font-weight:700;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.gradsw{width:120px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.08);background:linear-gradient(90deg,var(--g-lo),var(--g-mid) 66%,var(--g-hi))}
+/* workspace */
+.workspace{flex:1;min-height:0;display:grid;grid-template-columns:var(--split,56%) 14px minmax(0,1fr);padding-block:10px 14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);min-width:0;min-height:0}
+.map-pane{display:flex;flex-direction:column;overflow:hidden;position:relative}
+.side-pane{overflow:auto;position:relative}
+.divider{cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none}
+.divider::before{content:"";width:4px;height:44px;border-radius:4px;background:var(--line-strong)}
+.divider:hover::before,.divider:focus-visible::before{background:var(--brand)}
+.map-toolbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.map-toolbar .t{font-family:var(--f-display);font-weight:700}
+.map-toolbar .spacer{flex:1}
+.map-stage{position:relative;flex:1;min-height:0;background:var(--land)}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;touch-action:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.12);flex:none}
+
+/* map shapes */
+.pdk{cursor:pointer}
+.pdk polygon{stroke:var(--surface);stroke-width:3;stroke-linejoin:round;transition:filter .15s}
+.pdk:hover polygon{filter:brightness(1.06)}
+.pdk.band-nocover polygon{stroke-dasharray:10 6;stroke:var(--ink-3);stroke-width:2.5}
+.pdk.band-low polygon{stroke:var(--low-line);stroke-width:3.5}
+.pdk.is-dim{opacity:.35}
+.pl-name{font-family:var(--f-display);font-weight:600;font-size:30px;text-anchor:middle;pointer-events:none}
+.pl-val{font-family:var(--f-body);font-weight:600;font-size:22px;text-anchor:middle;pointer-events:none;font-variant-numeric:tabular-nums}
+.sel-ring{fill:none;stroke:var(--sel);stroke-width:7;pointer-events:none;stroke-linejoin:round}
+.focus-ring{fill:none;stroke:var(--brand);stroke-width:7;stroke-dasharray:14 8;pointer-events:none}
+.handle{fill:var(--surface);stroke:var(--brand);stroke-width:4;cursor:grab}
+.handle:hover{fill:var(--brand)}
+.feature-label{font-size:20px;fill:var(--ink-2);font-weight:600}
+
+/* popup */
+.popup{position:absolute;z-index:5;width:300px;max-width:calc(100% - 20px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-pop);padding:14px}
+.popup.sheet{position:static;width:auto;max-width:none;margin:0;border-width:1px 0 0;border-radius:0;box-shadow:none;background:var(--surface-2)}
+.pop-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.pop-head h3{font-size:17px;flex:1}
+.x{border:0;background:transparent;cursor:pointer;width:28px;height:28px;border-radius:7px;color:var(--ink-2);font-size:18px;line-height:1}
+.x:hover{background:var(--surface-2)}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0 0 12px;font-size:13px}
+dl.facts dt{color:var(--ink-2)}
+dl.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+dl.facts dd small{font-weight:400;color:var(--ink-2)}
+.pop-actions{display:flex;flex-direction:column;gap:6px}
+.pop-actions .btn{justify-content:flex-start}
+.form{display:flex;flex-direction:column;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea{font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:7px 9px;min-width:0}
+.field .help{font-weight:400;font-size:12px;color:var(--ink-3)}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:13px;cursor:pointer}
+.check input{margin-top:2px;width:16px;height:16px;accent-color:var(--brand)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.note{font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:8px 10px}
+.warnbox{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:13px}
+.warnbox svg{width:18px;height:18px;flex:none;margin-top:1px}
+.errtext{color:var(--danger);font-size:12px;font-weight:600}
+
+/* side panel */
+.panel{padding:16px 18px 22px;display:flex;flex-direction:column;gap:16px}
+.panel-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ctx{font-size:13.5px;color:var(--ink-2)}
+.ctx b{font-family:var(--f-display);font-size:16px;color:var(--ink)}
+.possel{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);font-weight:600}
+.possel select{border:1px solid var(--line-strong);border-radius:8px;padding:5px 8px;background:var(--surface);font-weight:600;max-width:240px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.act{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border-radius:11px;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);padding:10px 12px;cursor:pointer;min-width:0}
+.act:hover{background:var(--brand-hover)}
+.act .l{display:flex;align-items:center;gap:7px;font-weight:700;font-family:var(--f-display);font-size:14.5px}
+.act .l svg{width:17px;height:17px}
+.act .s{font-size:11.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.act.alt{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.act.alt:hover{filter:brightness(.97)}
+.sec-row{display:flex;justify-content:flex-end;margin-top:-6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.stat{background:var(--surface);padding:10px 12px;min-width:0}
+.stat .k{font-size:11.5px;color:var(--ink-2);font-weight:600;letter-spacing:.02em}
+.stat .v{font-family:var(--f-display);font-weight:600;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .u{font-size:11px;color:var(--ink-3)}
+.block{display:flex;flex-direction:column;gap:8px}
+.block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}
+.block-head h2{font-size:15.5px}
+.block-head .meta{font-size:12.5px;color:var(--ink-2)}
+.wedge{width:100%;min-height:240px}
+.wedge svg{display:block;width:100%}
+.bar{cursor:pointer;stroke:var(--line-strong);stroke-width:.6}
+.bar:hover{filter:brightness(1.07)}
+.wedge text{fill:var(--ink-2);font-size:10.5px;font-variant-numeric:tabular-nums}
+.wedge .ref-pre{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:6 4}
+.wedge .ref-post{stroke:var(--low);stroke-width:1.6;stroke-dasharray:6 4}
+.wedge .grid{stroke:var(--line);stroke-width:1}
+.wedge .reflab-pre,.wedge .reflab-post{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.wedge .reflab-pre{fill:var(--accent-ink);font-weight:700}
+.wedge .reflab-post{fill:var(--warn-ink);font-weight:700}
+.wedge .bar.is-sel{stroke:var(--sel);stroke-width:2.5}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.tbl th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:11.5px;font-weight:700;color:var(--ink-2);padding:7px 10px;white-space:nowrap;border-bottom:1px solid var(--line);letter-spacing:.02em}
+.tbl th button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tbody tr.clickable{cursor:pointer}
+.tbl tbody tr.clickable:hover td{background:var(--surface-2)}
+.tbl tbody tr.is-sel td{background:var(--brand-soft)}
+.tbl tbody tr.is-sel td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+.tbl .sub td{background:var(--surface-2);font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.03em}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
+.una{color:var(--ink-3)}
+.histbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:11px;padding:10px 12px;color:var(--warn-ink)}
+.histbar .grow{flex:1;min-width:180px;font-size:13.5px}
+.histbar b{font-family:var(--f-display)}
+.entry input{width:110px;border:1px solid var(--line-strong);border-radius:7px;padding:5px 8px;text-align:right;background:var(--surface)}
+.entry input.bad{border-color:var(--danger)}
+.entry tr.is-focus td{background:var(--brand-soft)}
+.stickyfoot{position:sticky;bottom:-22px;background:var(--surface);border-top:1px solid var(--line);margin:0 -18px -22px;padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px;z-index:2}
+.drop{border:2px dashed var(--line-strong);border-radius:12px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--surface-2)}
+.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+pre.sample{background:var(--surface-2);border-radius:8px;padding:8px 10px;margin:0;font-size:12px;overflow:auto}
+
+/* records */
+.records{flex:1;overflow:auto;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rec-inner{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.rec-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;justify-content:space-between}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.rec-head h1{font-size:26px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 14px;font-weight:700;font-family:var(--f-display);font-size:15px;color:var(--ink-2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.filters .field input,.filters .field select{padding:6px 8px}
+.walkstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.wcard{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 11px;display:flex;flex-direction:column;gap:4px;min-width:140px}
+.wcard b{font-family:var(--f-display)}
+.wcard .chips{display:flex;gap:4px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h3{font-size:15px}
+.cellbtn{border:1px dashed transparent;background:none;border-radius:6px;padding:2px 6px;margin:-3px -7px;cursor:text;font:inherit;font-variant-numeric:tabular-nums}
+.cellbtn:hover{border-color:var(--line-strong);background:var(--surface)}
+.cellin{width:100px;padding:3px 6px;border:1px solid var(--brand);border-radius:6px;background:var(--surface);font-variant-numeric:tabular-nums}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.invc{border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.invc .v{font-family:var(--f-display);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 12px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 11px 3px 9px;font-size:12px;font-weight:600;border:1px solid transparent;cursor:pointer;white-space:nowrap;line-height:1.5}
+.pill svg{width:13px;height:13px}
+.pill.edit{background:var(--brand-soft);color:var(--brand)}
+.pill.edit:hover{border-color:var(--brand)}
+.pill.del{background:var(--danger-soft);color:var(--danger)}
+.pill.del:hover{border-color:var(--danger)}
+.pill.del.solid{background:var(--danger);color:var(--surface)}
+.pill.plain{background:transparent;color:var(--ink-2);border-color:var(--line-strong)}
+.pos{color:var(--accent-ink);font-weight:600}
+.neg{color:var(--danger);font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+textarea.export{width:100%;min-height:160px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;border:1px solid var(--line-strong);border-radius:8px;padding:8px;background:var(--surface-2)}
+
+/* toasts */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:50;width:min(520px,calc(100% - 32px));pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font-weight:500;box-shadow:var(--shadow-pop);display:flex;gap:9px;align-items:flex-start;animation:tin .2s ease-out}
+.toast svg{width:18px;height:18px;flex:none;color:var(--mid-hi);margin-top:1px}
+@keyframes tin{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.toast{animation:none}.pdk polygon{transition:none}}
+
+/* geometry editing */
+.geombar{position:absolute;left:10px;right:10px;top:10px;z-index:4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:8px 10px;font-size:13px}
+.geombar .grow{flex:1;min-width:180px}
+
+/* narrow: stack map then panel, no tabs */
+@media (max-width: 900px){
+  html,body{height:auto}
+  .app{height:auto;min-height:100%}
+  .workspace{display:flex;flex-direction:column;gap:12px}
+  .divider{display:none}
+  .map-pane{height:auto}
+  .map-stage{flex:none;aspect-ratio:var(--ar,4/3);max-height:80vh}
+  .pl-name{font-size:48px}
+  .pl-val{font-size:38px}
+  .side-pane{overflow:visible}
+  .stickyfoot{bottom:0}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width: 520px){
+  .actions{grid-template-columns:1fr}
+  .farmname{display:none}
+  .panel{padding:14px 14px 20px}
+  .stickyfoot{margin:0 -14px -20px;padding:12px 14px 14px}
+}
+</style>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--bar-ink)"/><path d="M7 23c3-1 5-4 6-9 1 4 2 7 5 9m-2 0c2-3 4-8 9-11-2 4-3 8-3 11" style="fill:none;stroke:var(--bar);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></svg>
+      Land &amp; Feed
+    </div>
+    <div class="farmname" id="farmName">Totara Flats</div>
+    <div class="spacer"></div>
+    <button class="themebtn" id="themeBtn" data-act="theme" aria-pressed="false"></button>
+    <span class="chip" title="This page uses made-up sample data. Your changes are kept in this browser only.">Sample farm</span>
+    <span id="resetArea"><button class="btn sm ghost" data-act="reset">Reset sample data</button></span>
+  </header>
+
+  <div class="ctxbar" id="ctxbar"></div>
+  <main class="workspace" id="workspace">
+    <section class="pane map-pane" aria-label="Farm map">
+      <div class="map-toolbar">
+        <span class="t" id="mapTitle">Farm map</span>
+        <span class="chip" id="mapChip" hidden></span>
+        <span class="spacer"></span>
+        <button class="secnav" data-act="edit-farm" id="editFarmBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Edit farm</button>
+      </div>
+      <div class="map-stage" id="mapStage">
+        <svg id="map" role="img" aria-label="Paddock map"></svg>
+        <div id="geomBar" class="geombar" hidden></div>
+        <div class="zoomctl" role="group" aria-label="Map zoom">
+          <button id="zoomIn" data-act="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="zoomOut" data-act="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="zoomReset" data-act="zoom-reset" aria-label="Show whole farm" title="Show whole farm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+      </div>
+      <div id="popup" class="popup" hidden role="dialog" aria-label="Paddock details"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <div class="divider" id="divider" role="separator" aria-orientation="vertical" aria-label="Resize map and feed panels" tabindex="0"></div>
+    <section class="pane side-pane" id="sidePane" aria-live="polite"></section>
+  </main>
+
+  <main class="records" id="records" hidden></main>
+  <div id="toasts" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= utilities ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseISO(s); d.setDate(d.getDate() + n); return isoOf(d); };
+const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+const TODAY = () => isoOf(new Date());
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD = s => { if (!s) return '—'; const d = parseISO(s); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+const fmtDL = s => { if (!s) return '—'; const d = parseISO(s); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtN = n => Math.round(n).toLocaleString('en-NZ');
+const fmtT = kg => (kg / 1000).toLocaleString('en-NZ', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+let _c = 0;
+const uid = p => `${p}_${Date.now().toString(36)}${(_c++).toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const polyArea = pts => { let s = 0; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; s += x1 * y2 - x2 * y1; } return Math.abs(s) / 2 / 10000; };
+const centroid = pts => { let a = 0, cx = 0, cy = 0; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; const f = x1 * y2 - x2 * y1; a += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f; } a /= 2; if (!a) return pts[0]; return [cx / (6 * a), cy / (6 * a)]; };
+
+const SOURCE_LABEL = {WEB:'Web', MOBILE_APP:'Mobile app', CSV_UPLOAD:'CSV upload', GRAZING_OR_CUT:'Grazing or Cut', INTEGRATION:'Integration', MODELLED:'Modelled'};
+const EVENT_LABEL = {GRAZING:'Grazing', CUT_SILAGE_HAY:'Cut silage/hay', MOVE_INTO_ROTATION:'Moved into rotation', MOVE_OUT_OF_ROTATION:'Moved out of rotation'};
+const TX_LABEL = {PURCHASE:'Purchase', HARVEST:'Harvest', FEED_OUT:'Feed out', SALE:'Sale', INVENTORY_ADJUSTMENT:'Inventory adjustment'};
+// how ledger types appear to the farmer: Feed in (source) / Feed out (destination)
+const TX_DIR = {PURCHASE:'Feed in', HARVEST:'Feed in', FEED_OUT:'Feed out', SALE:'Feed out', INVENTORY_ADJUSTMENT:'Balance edit'};
+const TX_DETAIL = {PURCHASE:'Purchased', HARVEST:'Grown on farm', FEED_OUT:'Fed on farm', SALE:'Sold', INVENTORY_ADJUSTMENT:'Inventory adjustment'};
+const IN_OPTS = [['PURCHASE','Purchased'],['HARVEST','Grown on farm']];
+const OUT_OPTS = [['FEED_OUT','Fed on farm'],['SALE','Sold']];
+const FEED_TYPES = ['Pasture silage','Pasture baleage','Maize silage','Hay','Palm kernel expeller','Grain','Other'];
+const COVER_MIN = 300, COVER_MAX = 6000;
+const STORE_KEY = 'landfeed.sample.v1';
+
+const ICON = {
+  walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  csv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  cow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c2-6 4-9 8-9s6 3 8 9"/><path d="M8 9V6M16 9V6"/></svg>',
+  cut: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>',
+  rot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16M16 6v16"/></svg>'
+};
+
+/* ================= theme (light by default, dark on request) ================= */
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-lf', t);
+  const b = document.getElementById('themeBtn');
+  if (b) { const dark = t === 'dark'; b.innerHTML = (dark ? SUN : MOON) + (dark ? 'Light mode' : 'Dark mode'); b.setAttribute('aria-pressed', String(dark)); b.title = dark ? 'Switch to light mode' : 'Switch to dark mode'; }
+}
+let theme = 'light';
+try { if (localStorage.getItem('landfeed.theme') === 'dark') theme = 'dark'; } catch (e) {}
+applyTheme(theme);
+
+/* ================= sample data ================= */
+function buildSeed(today) {
+  const rnd = mulberry32(73129);
+  const r = (a, b) => a + (b - a) * rnd();
+  const r10 = v => Math.round(v / 10) * 10;
+  const COLS = 6, ROWS = 5, CW = 235, RH = 190, RACE = 18;
+  const V = [];
+  for (let i = 0; i <= COLS; i++) {
+    V[i] = [];
+    for (let j = 0; j <= ROWS; j++) {
+      const ex = i === 0 || i === COLS, ey = j === 0 || j === ROWS;
+      let x = i * CW + (ex ? r(-6, 6) : r(-26, 26));
+      let y = j * RH + (ey ? r(-6, 6) : r(-22, 22));
+      if (j === ROWS) y += Math.sin(i * 1.15) * 28 + 18;
+      if (j === 0 && i >= 4) y += (i - 3) * 14;
+      V[i][j] = [Math.round(x), Math.round(y)];
+    }
+  }
+  const created = addDays(today, -3650);
+  let stampN = 0;
+  const stamp = date => parseISO(date).getTime() + 6 * 3600000 + (stampN++) * 1000;
+  const paddocks = [];
+  let n = 1;
+  for (let j = 0; j < ROWS; j++) {
+    const cols = [...Array(COLS).keys()];
+    if (j % 2) cols.reverse();
+    for (const i of cols) {
+      const sh = i >= 3 ? RACE : 0;
+      const pts = [V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]].map(([x, y]) => [x + sh, y]);
+      paddocks.push({id: 'pd' + n, name: 'Paddock ' + n, walkOrder: n, status: 'active', created, retired: null, geoms: [{from: created, pts}]});
+      n++;
+    }
+  }
+  const top = Math.min(V[3][0][1], V[4][0][1]) - 60;
+  const race = [[V[3][0][0], top], ...V[3], ...[...V[3]].reverse().map(([x, y]) => [x + RACE, y]), [V[3][0][0] + RACE, top]];
+  const creek = V.map(col => [col[ROWS][0], col[ROWS][1] + 26]);
+  const shed = [V[3][0][0] + RACE / 2, top - 6];
+
+  const walkDays = new Map([[-58,'MOBILE_APP'],[-49,'MOBILE_APP'],[-40,'MOBILE_APP'],[-31,'CSV_UPLOAD'],[-22,'MOBILE_APP'],[-11,'WEB'],[-2,'MOBILE_APP']]);
+  const omit = {'-2': ['pd14','pd22'], '-40': ['pd9'], '-22': ['pd19','pd3']};
+  const rotEvents = [[-44,'pd5','MOVE_OUT_OF_ROTATION'],[-23,'pd27','MOVE_OUT_OF_ROTATION'],[-23,'pd28','MOVE_OUT_OF_ROTATION'],[-1,'pd5','MOVE_INTO_ROTATION']];
+  const cutDay = -19, invalidWalkDay = -6;
+  const st = {};
+  const order = paddocks.map(p => p.id).sort(() => rnd() - 0.5);
+  order.forEach((id, k) => { st[id] = {cover: 1550 + k / 29 * 1500, base: r(60, 78), inRot: true}; });
+  const walks = [], covers = [], events = [], feed = [];
+  let k = 0;
+  const id = p => `${p}_s${(k++).toString(36)}`;
+  for (let d = -63; d <= -1; d++) {
+    const date = addDays(today, d);
+    for (const [od, pid, type] of rotEvents) if (od === d) {
+      events.push({id: id('ev'), pid, date, type, created: stamp(date)});
+      st[pid].inRot = type === 'MOVE_INTO_ROTATION';
+      if (st[pid].inRot) st[pid].cover = 1350;
+    }
+    if (walkDays.has(d)) {
+      const w = {id: id('fw'), date, confirmed: true, source: walkDays.get(d), created: stamp(date)};
+      walks.push(w);
+      const om = omit[String(d)] || [];
+      for (const p of paddocks) {
+        const s = st[p.id];
+        if (!s.inRot || om.includes(p.id)) continue;
+        covers.push({id: id('cv'), pid: p.id, date, value: r10(s.cover + r(-90, 90)), source: w.source, walkId: w.id, eventId: null, created: stamp(date), updated: null});
+      }
+    }
+    if (d === invalidWalkDay) {
+      const w = {id: id('fw'), date, confirmed: true, source: 'MOBILE_APP', created: stamp(date)};
+      walks.push(w);
+      for (const pid of ['pd2', 'pd7']) covers.push({id: id('cv'), pid, date, value: r10(st[pid].cover + r(-60, 60)), source: 'MOBILE_APP', walkId: w.id, eventId: null, created: stamp(date), updated: null});
+    }
+    const inRot = paddocks.filter(p => st[p.id].inRot).sort((a, b) => st[b.id].cover - st[a.id].cover);
+    const skip = new Set();
+    if (d === cutDay) {
+      for (const p of inRot.slice(0, 2)) {
+        const s = st[p.id];
+        const post = r10(r(1380, 1450));
+        const ev = {id: id('ev'), pid: p.id, date, type: 'CUT_SILAGE_HAY', created: stamp(date)};
+        events.push(ev);
+        covers.push({id: id('cv'), pid: p.id, date, value: post, source: 'GRAZING_OR_CUT', walkId: null, eventId: ev.id, created: stamp(date), updated: null});
+        feed.push({id: id('tx'), date, feedType: 'Pasture silage', type: 'HARVEST', qty: Math.round((s.cover - post) * polyArea(p.geoms[0].pts) * 0.7 / 100) * 100, eventId: ev.id, note: '', created: stamp(date)});
+        s.cover = post; skip.add(p.id);
+      }
+    }
+    const kk = (d % 3 === 0) ? 2 : 1;
+    for (const p of inRot.filter(p => !skip.has(p.id)).slice(0, kk)) {
+      const post = r10(r(1470, 1640));
+      const ev = {id: id('ev'), pid: p.id, date, type: 'GRAZING', created: stamp(date)};
+      events.push(ev);
+      covers.push({id: id('cv'), pid: p.id, date, value: post, source: 'GRAZING_OR_CUT', walkId: null, eventId: ev.id, created: stamp(date), updated: null});
+      st[p.id].cover = post;
+    }
+    const season = 0.8 + 0.35 * ((d + 63) / 63);
+    for (const p of paddocks) { const s = st[p.id]; if (s.inRot) s.cover += s.base * season * r(0.8, 1.2); }
+  }
+  const F = (dd, feedType, type, qty, note = '') => { const date = addDays(today, dd); feed.push({id: id('tx'), date, feedType, type, qty, eventId: null, note, created: stamp(date)}); };
+  F(-95, 'Pasture silage', 'INVENTORY_ADJUSTMENT', 38000, 'Opening balance');
+  F(-95, 'Maize silage', 'PURCHASE', 60000, 'Contract maize, 2 stacks');
+  F(-90, 'Palm kernel expeller', 'PURCHASE', 24000);
+  F(-90, 'Hay', 'PURCHASE', 9000, 'Small bales');
+  for (let dd = -63; dd <= -28; dd += 7) { F(dd, 'Maize silage', 'FEED_OUT', -6500); F(dd, 'Palm kernel expeller', 'FEED_OUT', -2800); }
+  for (let dd = -63; dd <= -49; dd += 7) F(dd, 'Pasture silage', 'FEED_OUT', -4000);
+  F(-15, 'Hay', 'SALE', -2500, 'Sold to neighbour');
+  F(-8, 'Hay', 'FEED_OUT', -1200);
+  F(-3, 'Palm kernel expeller', 'FEED_OUT', -1500);
+  feed.sort((a, b) => a.date.localeCompare(b.date));
+  return {version: 1, seededFor: today, farm: {name: 'Totara Flats', pre: 3000, post: 1500, features: {race, creek, shed}}, paddocks, walks, covers, events, feed};
+}
+
+/* ================= store ================= */
+let db;
+function loadDB() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const d = JSON.parse(raw); if (d && d.version === 1) return d; } } catch (e) {}
+  return buildSeed(TODAY());
+}
+function saveDB() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {} }
+db = loadDB();
+
+/* ================= domain derivation ================= */
+const pmap = () => Object.fromEntries(db.paddocks.map(p => [p.id, p]));
+const labelOf = p => p.name.replace(/^Paddock\s+/i, '');
+const activePaddocks = () => db.paddocks.filter(p => p.status === 'active');
+const existedOn = (p, date) => p.created <= date && (!p.retired || p.retired > date);
+const geomAt = (p, date) => { const v = [...p.geoms].sort((a, b) => a.from.localeCompare(b.from)); let g = v[0]; for (const x of v) if (x.from <= date) g = x; return g; };
+const ptsAt = (p, date) => geomAt(p, date).pts;
+const areaAt = (p, date) => polyArea(ptsAt(p, date));
+const walkById = id => db.walks.find(w => w.id === id);
+const eventById = id => db.events.find(e => e.id === id);
+const walkCoverCount = wid => db.covers.filter(c => c.walkId === wid).length;
+const isValidWalk = w => !!w && w.confirmed && walkCoverCount(w.id) >= 3;
+const validWalks = () => db.walks.filter(isValidWalk).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+const baselineWalk = () => validWalks()[0] || null;
+const byDC = (a, b) => a.date.localeCompare(b.date) || a.created - b.created;
+
+function rotationInfo(pid, asOf) {
+  const evs = db.events.filter(e => e.pid === pid && (e.type === 'MOVE_INTO_ROTATION' || e.type === 'MOVE_OUT_OF_ROTATION') && e.date <= asOf).sort(byDC);
+  const last = evs[evs.length - 1];
+  const lastIn = [...evs].reverse().find(e => e.type === 'MOVE_INTO_ROTATION');
+  return {inRot: !last || last.type === 'MOVE_INTO_ROTATION', lastIn: lastIn ? lastIn.date : null, since: last ? last.date : null};
+}
+// latest-first ordering: later date wins; on the same date a grazing/cut beats the walk (assumed done after the walk)
+const coverOrder = (a, b) => b.date.localeCompare(a.date) || ((b.eventId ? 1 : 0) - (a.eventId ? 1 : 0)) || b.created - a.created;
+const eligibleCover = c => !!c.eventId || (c.walkId && isValidWalk(walkById(c.walkId)));
+
+function currentCoverFor(pid, base, rot) {
+  if (!rot.inRot) return null;
+  const c = db.covers.filter(c => c.pid === pid &&
+    ((base && c.walkId === base.id) || (c.eventId && (!base || c.date >= base.date))) &&
+    (!rot.lastIn || c.date >= rot.lastIn)).sort(coverOrder);
+  return c[0] || null;
+}
+function growthFor(c, lastIn) {
+  if (!c || c.eventId) return null; // a post-grazing/cut cover is a new starting point, not growth
+  const prior = db.covers.filter(o => o.pid === c.pid && o.id !== c.id && o.date < c.date && eligibleCover(o) && (!lastIn || o.date >= lastIn)).sort(coverOrder)[0];
+  if (!prior) return null;
+  const days = daysBetween(prior.date, c.date);
+  if (days <= 0 || days > 14) return null;
+  return {rate: (c.value - prior.value) / days, from: prior, days};
+}
+function coverContext(c) {
+  if (c.walkId) { const w = walkById(c.walkId); return isValidWalk(w) ? 'Farm walk' : 'Farm walk (not valid)'; }
+  if (c.eventId) { const e = eventById(c.eventId); return e ? EVENT_LABEL[e.type] : 'Event'; }
+  return 'Other';
+}
+function summarise(rows) {
+  const wedge = rows.filter(r => r.state === 'COVER').sort((a, b) => b.cover.value - a.cover.value);
+  const area = sum(wedge, r => r.area);
+  const gr = wedge.filter(r => r.growth);
+  const gArea = sum(gr, r => r.area);
+  return {
+    wedge,
+    inRot: rows.filter(r => r.state !== 'OUT'),
+    excluded: rows.filter(r => r.state === 'NO_COVER' || r.state === 'NOT_MEASURED'),
+    out: rows.filter(r => r.state === 'OUT'),
+    avgCover: area ? sum(wedge, r => r.cover.value * r.area) / area : null,
+    avail: sum(wedge, r => r.avail),
+    avgGrowth: gArea ? sum(gr, r => r.growth.rate * r.area) / gArea : null
+  };
+}
+function currentPosition() {
+  const today = TODAY(), base = baselineWalk(), post = db.farm.post;
+  const rows = activePaddocks().map(p => {
+    const rot = rotationInfo(p.id, today);
+    const cover = currentCoverFor(p.id, base, rot);
+    const area = areaAt(p, today);
+    return {p, pts: ptsAt(p, today), area, rot, cover, growth: growthFor(cover, rot.lastIn),
+      state: !rot.inRot ? 'OUT' : cover ? 'COVER' : 'NO_COVER',
+      avail: cover ? Math.max(0, cover.value - post) * area : null};
+  });
+  return {kind: 'current', base, rows, ...summarise(rows)};
+}
+function historicalPosition(w) {
+  const post = db.farm.post;
+  const rows = db.paddocks.filter(p => existedOn(p, w.date)).map(p => {
+    const rot = rotationInfo(p.id, w.date);
+    const cover = db.covers.find(c => c.walkId === w.id && c.pid === p.id) || null;
+    const area = areaAt(p, w.date);
+    return {p, pts: ptsAt(p, w.date), area, rot, cover, growth: growthFor(cover, rot.lastIn),
+      state: cover ? 'COVER' : (rot.inRot ? 'NOT_MEASURED' : 'OUT'),
+      avail: cover ? Math.max(0, cover.value - post) * area : null};
+  });
+  return {kind: 'historical', walk: w, rows, ...summarise(rows)};
+}
+function feedBalances() {
+  const b = {};
+  for (const t of db.feed) b[t.feedType] = (b[t.feedType] || 0) + t.qty;
+  return b;
+}
+
+/* ================= UI state ================= */
+const ui = {
+  mode: 'CURRENT', // CURRENT | HISTORICAL | FARM_WALK | CSV | TARGETS | EDIT_PROPS | EDIT_GEOM | RECORDS
+  selectedId: null, focusId: null, popupMode: 'summary', histWalkId: null, imagery: true,
+  sort: {key: 'cover', dir: -1}, split: 56, prevSplit: null, resetConfirm: false,
+  csv: null,
+  rec: {tab: 'pasture', from: '', to: '', type: '', pid: '', editing: null, confirmDel: null, addMissing: false, amWalk: ''},
+  led: {from: '', to: '', feedType: '', type: '', confirmDel: null, correcting: null, kind: 'OUT'},
+  exportText: null
+};
+try { const s = Number(localStorage.getItem('landfeed.split')); if (s >= 30 && s <= 80) ui.split = s; } catch (e) {}
+
+let downloadsApi = null;
+try { window.claude?.use?.('downloads').then(d => { downloadsApi = d; }).catch(() => {}); } catch (e) {}
+
+/* ================= helpers for presentation ================= */
+function band(state, v) {
+  const {pre, post} = db.farm;
+  if (state === 'OUT') return {key: 'out', fill: 'url(#hatch)', text: 'var(--ink-2)', label: 'Out of rotation', mark: ''};
+  if (state === 'NO_COVER') return {key: 'nocover', fill: 'var(--nocover)', text: 'var(--nocover-ink)', label: 'No current cover', mark: ''};
+  if (state === 'NOT_MEASURED') return {key: 'nocover', fill: 'var(--nocover)', text: 'var(--nocover-ink)', label: 'Not measured in this walk', mark: ''};
+  if (v <= post) return {key: 'low', fill: 'var(--low)', text: 'var(--on-light)', label: 'At or below residual', mark: '▼ '};
+  if (v <= pre) {
+    const a = Math.round((v - post) / (pre - post) * 100);
+    return {key: 'mid', fill: `color-mix(in srgb, var(--g-mid) ${a}%, var(--g-lo))`, text: 'var(--on-light)', label: a >= 90 ? 'Around pre-grazing target' : 'Between residual and pre-grazing target', mark: ''};
+  }
+  const b = Math.min(100, Math.round((v - pre) / 800 * 100));
+  return {key: 'ready', fill: `color-mix(in srgb, var(--g-hi) ${b}%, var(--g-mid))`, text: b >= 45 ? 'var(--on-strong)' : 'var(--on-light)', label: b < 15 ? 'Around pre-grazing target' : 'Above pre-grazing target', mark: b >= 100 ? '▲ ' : ''};
+}
+const srcLabel = c => c ? SOURCE_LABEL[c.source] || c.source : '—';
+const growthText = g => g ? `${g.rate >= 0 ? '' : '−'}${fmtN(Math.abs(g.rate))}` : null;
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = ICON.ok + `<span>${esc(msg)}</span>`;
+  const box = $('#toasts');
+  box.appendChild(el);
+  while (box.children.length > 2) box.firstElementChild.remove();
+  setTimeout(() => el.remove(), 4200);
+}
+const isNarrow = () => matchMedia('(max-width: 900px)').matches;
+
+/* ================= render: root ================= */
+function renderAll() {
+  const rec = ui.mode === 'RECORDS';
+  $('#workspace').hidden = rec;
+  $('#ctxbar').hidden = rec;
+  $('#records').hidden = !rec;
+  $('#farmName').textContent = db.farm.name;
+  renderReset();
+  if (rec) { renderRecords(); return; }
+  $('#workspace').style.setProperty('--split', ui.split + '%');
+  $('#workspace').classList.toggle('geom', ui.mode === 'EDIT_GEOM');
+  renderCtx();
+  renderMap();
+  renderSide();
+  renderPopup();
+  renderGeomBar();
+}
+function renderCtx() {
+  const el = $('#ctxbar');
+  const pos = position();
+  const posMode = ui.mode === 'CURRENT' || ui.mode === 'HISTORICAL';
+  const sel = posSelect(pos.kind === 'historical' ? pos.walk.id : null, !posMode);
+  el.classList.toggle('hist', pos.kind === 'historical');
+  if (pos.kind === 'historical') {
+    const measured = pos.rows.filter(r => r.cover).length;
+    const notMeasured = pos.rows.filter(r => r.state === 'NOT_MEASURED').length;
+    el.innerHTML = `<div class="ctx"><b>Historical Position</b> · Farm walk: ${fmtD(pos.walk.date)} · ${measured} paddocks measured · ${notMeasured} not measured <span class="histpill">Read-only · shaded with current targets<button class="btn sm" data-act="back-current">${ICON.back}Back to Current Position</button></span></div>${sel}`;
+    return;
+  }
+  const b = pos.base, today = TODAY();
+  const age = b ? daysBetween(b.date, today) : null;
+  let warn = '';
+  if (!b) warn = `<div class="warnbox fresh">${ICON.warn}<div>There’s no valid farm walk yet. Record a farm walk with at least 3 paddock covers to set your Current Position.</div></div>`;
+  else if (age > 10) warn = `<div class="warnbox fresh">${ICON.warn}<div><b>Your last farm walk was ${age} days ago</b> (${fmtDL(b.date)}). Grazing and cutting records since then don’t replace a farm walk. Do a farm walk to bring your Current Position up to date.</div></div>`;
+  el.innerHTML = `<div class="ctx"><b>Current Position</b>${b ? ` · Based on farm walk: ${fmtD(b.date)} · ${walkCoverCount(b.id)} paddocks` : ' · No valid farm walk yet'}</div>${sel}${warn}`;
+}
+function renderReset() {
+  $('#resetArea').innerHTML = ui.resetConfirm
+    ? `<span class="row" style="gap:6px"><span class="muted" style="font-size:12.5px">Start over with fresh sample data?</span><button class="btn sm danger" data-act="reset-yes">Reset</button><button class="btn sm ghost" data-act="reset-no">Keep my changes</button></span>`
+    : `<button class="btn sm ghost" data-act="reset">Reset sample data</button>`;
+}
+function position() {
+  if (ui.mode === 'HISTORICAL') { const w = walkById(ui.histWalkId); if (w && isValidWalk(w)) return historicalPosition(w); ui.mode = 'CURRENT'; }
+  return currentPosition();
+}
+
+/* ================= sample aerial imagery (generated, not a real farm) ================= */
+let imgCache = {key: '', url: ''};
+function farmImagery(x0, y0, w, h, rows, f) {
+  const key = [x0, y0, w, h].map(Math.round).join(',') + '|' + rows.map(r => r.pts.flat().join(',')).join(';');
+  if (imgCache.key === key) return imgCache.url;
+  const k = Math.min(0.75, 1800 / Math.max(w, h));
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+  const c = cv.getContext('2d');
+  c.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+  const rnd = mulberry32(4242), r = (a, b) => a + (b - a) * rnd();
+  // neighbouring land: a patchwork of fields
+  c.fillStyle = '#7f9a5a'; c.fillRect(x0, y0, w, h);
+  const fieldCols = ['#8aa562', '#6f8d4c', '#9fae6c', '#b9b07a', '#7d9655', '#a59a68', '#5f7f45', '#93a96b'];
+  for (let gx = x0; gx < x0 + w; gx += 260) for (let gy = y0; gy < y0 + h; gy += 220) {
+    c.fillStyle = fieldCols[Math.floor(r(0, fieldCols.length))];
+    c.fillRect(gx + r(-10, 10), gy + r(-10, 10), 250 + r(-30, 40), 210 + r(-30, 40));
+  }
+  // farm pasture inside the paddocks, each with its own tone and mowing/grazing texture
+  for (const row of rows) {
+    const pts = row.pts;
+    c.save(); c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip();
+    const g = Math.round(r(105, 140)), rr = Math.round(r(85, 110));
+    c.fillStyle = `rgb(${rr},${g + 15},${Math.round(r(55, 75))})`; c.fillRect(x0, y0, w, h);
+    const [cx, cy] = centroid(pts);
+    c.globalAlpha = 0.08; c.strokeStyle = '#1f3a14'; c.lineWidth = 6;
+    const ang = r(0, Math.PI);
+    for (let t = -300; t < 300; t += 18) { c.beginPath(); c.moveTo(cx + Math.cos(ang) * -300 - Math.sin(ang) * t, cy + Math.sin(ang) * -300 + Math.cos(ang) * t); c.lineTo(cx + Math.cos(ang) * 300 - Math.sin(ang) * t, cy + Math.sin(ang) * 300 + Math.cos(ang) * t); c.stroke(); }
+    c.globalAlpha = 1; c.restore();
+  }
+  // speckle for texture
+  for (let i = 0; i < 9000; i++) { c.fillStyle = rnd() < 0.5 ? 'rgba(30,50,20,.12)' : 'rgba(230,230,180,.08)'; c.fillRect(r(x0, x0 + w), r(y0, y0 + h), r(2, 6), r(2, 6)); }
+  // creek with willows
+  if (f.creek) {
+    c.strokeStyle = '#4f7486'; c.lineWidth = 12; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); f.creek.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+    for (let i = 0; i < f.creek.length - 1; i++) {
+      const [ax, ay] = f.creek[i], [bx, by] = f.creek[i + 1];
+      for (let t = 0; t < 1; t += 0.05) if (rnd() < 0.6) tree(ax + (bx - ax) * t + r(-12, 12), ay + (by - ay) * t + r(8, 28), r(9, 16));
+    }
+  }
+  // shelterbelts along the farm boundary (north and west)
+  const all = rows.flatMap(x => x.pts);
+  const top = Math.min(...all.map(p => p[1])), left = Math.min(...all.map(p => p[0])), right = Math.max(...all.map(p => p[0]));
+  for (let x = left - 20; x < right + 20; x += 11) tree(x + r(-3, 3), top - 18 + r(-3, 3), r(7, 10), '#2c4a23');
+  for (let y = top; y < top + 900; y += 11) tree(left - 18 + r(-3, 3), y, r(7, 10), '#2c4a23');
+  // farm race (gravel track)
+  if (f.race) { c.fillStyle = '#c9bc9a'; c.beginPath(); f.race.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); }
+  // dairy shed, yard and house
+  if (f.shed) {
+    const [sx, sy] = f.shed;
+    c.fillStyle = '#b8b2a4'; c.fillRect(sx - 70, sy - 70, 140, 64);
+    c.fillStyle = '#d9dcdf'; c.fillRect(sx - 40, sy - 62, 80, 40);
+    c.fillStyle = '#8d4b3a'; c.fillRect(sx + 120, sy - 90, 34, 26);
+    for (let i = 0; i < 14; i++) tree(sx + 100 + r(0, 90), sy - 120 + r(0, 50), r(8, 13));
+  }
+  // scattered shade trees
+  for (let i = 0; i < 26; i++) { const row = rows[Math.floor(r(0, rows.length))]; const p = row.pts[Math.floor(r(0, row.pts.length))]; tree(p[0] + r(-8, 8), p[1] + r(-8, 8), r(8, 14)); }
+  function tree(x, y, rad, col) {
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.arc(x + rad * 0.35, y + rad * 0.35, rad, 0, 7); c.fill();
+    c.fillStyle = col || ['#2f5426', '#3b6230', '#294a21'][Math.floor(r(0, 3))]; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill();
+  }
+  imgCache = {key, url: cv.toDataURL('image/jpeg', 0.82)};
+  return imgCache.url;
+}
+
+/* ================= map zoom & pan ================= */
+let mapBase = null;
+const view = {k: 1, cx: null, cy: null};
+function applyView() {
+  const b = mapBase; if (!b) return;
+  const k = view.k, w = b.w / k, h = b.h / k;
+  if (view.cx == null || k === 1) { view.cx = b.x + b.w / 2; view.cy = b.y + b.h / 2; }
+  view.cx = Math.max(b.x + w / 2, Math.min(b.x + b.w - w / 2, view.cx));
+  view.cy = Math.max(b.y + h / 2, Math.min(b.y + b.h - h / 2, view.cy));
+  $('#map').setAttribute('viewBox', `${view.cx - w / 2} ${view.cy - h / 2} ${w} ${h}`);
+  const zi = $('#zoomIn'), zo = $('#zoomOut'), zr = $('#zoomReset');
+  if (zi) { zi.disabled = k >= 6; zo.disabled = k <= 1; zr.disabled = k <= 1; }
+  $('#map').classList.toggle('zoomed', k > 1);
+}
+function zoomAt(px, py, f) {
+  const k0 = view.k, k1 = Math.max(1, Math.min(6, k0 * f));
+  if (k1 === k0) return;
+  if (view.cx == null) applyView();
+  view.cx = px - (px - view.cx) * (k0 / k1);
+  view.cy = py - (py - view.cy) * (k0 / k1);
+  view.k = k1;
+  applyView(); placePopup();
+}
+
+/* ================= render: map ================= */
+function renderMap() {
+  const svg = $('#map');
+  const pos = position();
+  const hist = pos.kind === 'historical';
+  const f = db.farm.features || {};
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const grow = ([x, y]) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); };
+  pos.rows.forEach(r => r.pts.forEach(grow));
+  (f.race || []).forEach(grow); (f.creek || []).forEach(grow);
+  const pad = 30;
+  mapBase = {x: minX - pad, y: minY - pad - 30, w: maxX - minX + 2 * pad, h: maxY - minY + 2 * pad + 30};
+  applyView();
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  $('#mapStage').style.setProperty('--ar', `${Math.round(maxX - minX + 2 * pad)} / ${Math.round(maxY - minY + 2 * pad + 30)}`);
+  const P = pts => pts.map(p => p.join(',')).join(' ');
+  let s = `<defs><pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" style="fill:var(--hatch-bg)"/><line x1="0" y1="0" x2="0" y2="16" style="stroke:var(--hatch);stroke-width:5"/></pattern></defs>`;
+  if (ui.imagery) {
+    const m = 700, ix = minX - m, iy = minY - m, iw = maxX - minX + 2 * m, ih = maxY - minY + 2 * m;
+    s += `<image href="${farmImagery(ix, iy, iw, ih, pos.rows, f)}" x="${ix}" y="${iy}" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
+  } else {
+    if (f.creek) s += `<polyline points="${P(f.creek)}" style="fill:none;stroke:var(--water);stroke-width:14;stroke-linecap:round;stroke-linejoin:round"/>`;
+    if (f.race) s += `<polygon points="${P(f.race)}" style="fill:var(--race)"/>`;
+  }
+  if (f.shed) s += `<rect x="${f.shed[0] - 34}" y="${f.shed[1] - 34}" width="68" height="34" rx="4" style="fill:var(--ink-2)"/><text class="feature-label" x="${f.shed[0] + 44}" y="${f.shed[1] - 10}">Dairy shed</text>`;
+  const sel = ui.selectedId, focus = ui.focusId;
+  const dimOthers = ui.mode === 'FARM_WALK';
+  const big = isNarrow(), ny = big ? 8 : 4, vy = big ? 36 : 22;
+  for (const r of pos.rows) {
+    const b = band(r.state, r.cover?.value);
+    const [cx, cy] = centroid(r.pts);
+    const val = r.state === 'COVER' ? b.mark + fmtN(r.cover.value) : r.state === 'OUT' ? 'Out' : r.state === 'NOT_MEASURED' ? 'Not measured' : 'No cover';
+    const dim = dimOthers && r.state === 'OUT';
+    const darkText = b.text === 'var(--on-light)' || (theme !== 'dark' && b.text !== 'var(--on-strong)');
+    s += `<g style="--halo:${darkText ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)'}" class="pdk band-${b.key}${dim ? ' is-dim' : ''}" data-id="${r.p.id}" tabindex="0" role="button" aria-label="${esc(r.p.name)}: ${esc(r.state === 'COVER' ? fmtN(r.cover.value) + ' kg DM per hectare, ' : '')}${esc(b.label)}">`
+      + `<polygon points="${P(r.pts)}" style="fill:${b.fill};fill-opacity:${ui.imagery ? 0.6 : 1}"/>`
+      + `<text class="pl-name" x="${cx}" y="${cy - ny}" style="fill:${b.text}">${esc(labelOf(r.p))}</text>`
+      + `<text class="pl-val" x="${cx}" y="${cy + vy}" style="fill:${b.text}">${esc(val)}</text></g>`;
+  }
+  const selRow = pos.rows.find(r => r.p.id === sel);
+  if (selRow) s += `<polygon class="sel-ring" points="${P(selRow.pts)}"/>`;
+  const focRow = pos.rows.find(r => r.p.id === focus);
+  if (focRow && focus !== sel) s += `<polygon class="focus-ring" points="${P(focRow.pts)}"/>`;
+  if (ui.mode === 'EDIT_GEOM' && selRow) selRow.pts.forEach((pt, i) => { s += `<circle class="handle" data-i="${i}" cx="${pt[0]}" cy="${pt[1]}" r="11"/>`; });
+  svg.innerHTML = s;
+  svg.classList.toggle('imagery', !!ui.imagery);
+
+
+  // toolbar chip + edit button visibility
+  const chip = $('#mapChip');
+  if (hist) { chip.hidden = false; chip.className = 'chip hist'; chip.textContent = `Historical · ${fmtD(pos.walk.date)}`; }
+  else if (ui.mode === 'EDIT_PROPS' || ui.mode === 'EDIT_GEOM') { chip.hidden = false; chip.className = 'chip base'; chip.textContent = ui.mode === 'EDIT_GEOM' ? 'Editing boundaries' : 'Editing farm'; }
+  else chip.hidden = true;
+  $('#editFarmBtn').hidden = hist || ui.mode === 'EDIT_PROPS' || ui.mode === 'EDIT_GEOM';
+
+  const {pre, post} = db.farm;
+  $('#legend').innerHTML = `<span><i class="sw" style="background:var(--low)"></i>▼ At or below residual</span>
+    <span><span class="num">${fmtN(post)}</span><i class="gradsw"></i><span class="num">${fmtN(pre)}</span> → <span class="num">${fmtN(pre + 800)}+</span></span>
+    <span><i class="sw" style="background:var(--nocover)"></i>${hist ? 'Not measured' : 'No current cover'}</span>
+    <span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--hatch) 0 3px,var(--hatch-bg) 3px 7px)"></i>Out of rotation</span>
+    <span class="muted">Covers in kg DM/ha</span>`;
+}
+
+/* ================= render: popup ================= */
+function renderPopup() {
+  const el = $('#popup');
+  if (!ui.selectedId || !(ui.mode === 'CURRENT' || ui.mode === 'HISTORICAL')) { el.hidden = true; return; }
+  const pos = position();
+  const r = pos.rows.find(x => x.p.id === ui.selectedId);
+  if (!r) { el.hidden = true; return; }
+  const hist = pos.kind === 'historical';
+  const today = TODAY();
+  const g = growthText(r.growth);
+  const coverLine = r.cover
+    ? `${fmtN(r.cover.value)} <small>kg DM/ha</small>`
+    : `<span class="una">${r.state === 'OUT' ? 'Not tracked while out of rotation' : hist ? 'Not measured in this walk' : 'No current cover'}</span>`;
+  const facts = `<dl class="facts">
+    <dt>Area</dt><dd>${r.area.toFixed(2)} <small>ha</small></dd>
+    <dt>Current cover</dt><dd>${coverLine}</dd>
+    <dt>Cover date</dt><dd>${r.cover ? `${fmtDL(r.cover.date)} <small>· ${esc(coverContext(r.cover))}, ${esc(srcLabel(r.cover))}</small>` : '<span class="una">—</span>'}</dd>
+    <dt>Rotation</dt><dd>${r.rot.inRot ? 'In rotation' : 'Out of rotation'}${r.rot.since ? ` <small>since ${fmtD(r.rot.since)}</small>` : ''}</dd>
+    <dt>Growth rate</dt><dd>${g ? `${g} <small>kg DM/ha/day over ${r.growth.days} days</small>` : '<span class="una">Unavailable</span>'}</dd>
+  </dl>`;
+  let body = '';
+  if (hist) {
+    body = `<div class="note">Historical Position is read-only. Go back to Current Position to record grazing, cutting or rotation changes.</div>`;
+  } else if (ui.popupMode === 'summary') {
+    body = `<div class="pop-actions">
+      ${r.rot.inRot ? `<button class="btn" data-act="pop-graze">${ICON.cow}Record grazing</button><button class="btn" data-act="pop-cut">${ICON.cut}Cut silage/hay</button>` : ''}
+      <button class="btn" data-act="pop-rot">${ICON.rot}${r.rot.inRot ? 'Move out of rotation' : 'Move into rotation'}</button></div>`;
+  } else if (ui.popupMode === 'GRAZING' || ui.popupMode === 'CUT_SILAGE_HAY') {
+    const cut = ui.popupMode === 'CUT_SILAGE_HAY';
+    const est = r.cover ? Math.max(0, (r.cover.value - db.farm.post) * r.area * 0.7) : 0;
+    body = `<form class="form" id="popForm" novalidate>
+      <h3 style="font-size:14px">${cut ? 'Cut silage/hay' : 'Record grazing'}</h3>
+      <label class="field">Date<input type="date" id="popDate" value="${today}" max="${today}" required></label>
+      <label class="field">${cut ? 'Post-cut cover' : 'Post-grazing cover'} (kg DM/ha)<input type="number" id="popCover" inputmode="numeric" value="${db.farm.post}" min="${COVER_MIN}" max="${COVER_MAX}" step="10" required><span class="help">Defaults to your post-grazing residual target.</span></label>
+      ${cut ? `<label class="check"><input type="checkbox" id="popInv" checked> Add harvested feed to supplementary feed</label>
+      <div id="popInvFields" class="form">
+        <label class="field">Feed type<select id="popFeedType">${['Pasture silage', 'Pasture baleage', 'Hay'].map(t => `<option>${t}</option>`).join('')}</select></label>
+        <label class="field">Harvested quantity (t DM)<input type="number" id="popQty" inputmode="decimal" step="0.1" min="0" value="${est ? (Math.round(est / 100) / 10).toFixed(1) : ''}"><span class="help">${est ? 'Pre-filled with a rough estimate. Change it to what was actually harvested.' : 'Tonnes of dry matter harvested.'}</span></label>
+      </div>` : ''}
+      <div class="errtext" id="popErr"></div>
+      <div class="row end"><button type="button" class="btn ghost" data-act="pop-cancel">Cancel</button><button type="submit" class="btn primary">Save</button></div>
+    </form>`;
+  } else if (ui.popupMode === 'ROTATION') {
+    body = `<form class="form" id="popForm" novalidate>
+      <h3 style="font-size:14px">${r.rot.inRot ? 'Move out of rotation' : 'Move into rotation'}</h3>
+      <label class="field">Effective date<input type="date" id="popDate" value="${today}" max="${today}" required></label>
+      <div class="note">${r.rot.inRot ? 'Moving out of rotation doesn’t change any covers. The paddock leaves the feed wedge and available-feed totals.' : 'Old covers are not brought back. The paddock will show “No current cover” until it is in a farm walk or you record a grazing or cut.'}</div>
+      <div class="errtext" id="popErr"></div>
+      <div class="row end"><button type="button" class="btn ghost" data-act="pop-cancel">Cancel</button><button type="submit" class="btn primary">Save</button></div>
+    </form>`;
+  }
+  el.innerHTML = `<div class="pop-head"><h3>${esc(r.p.name)}</h3><button class="x" data-act="pop-close" aria-label="Close">×</button></div>${facts}${body}`;
+  el.hidden = false;
+  placePopup();
+}
+function placePopup() {
+  const el = $('#popup'), stage = $('#mapStage'), host = el.parentElement;
+  const g = $(`#map .pdk[data-id="${ui.selectedId}"]`);
+  if (!g || el.hidden) return;
+  if (isNarrow() || stage.clientWidth < 600) { el.classList.add('sheet'); el.style.left = ''; el.style.top = ''; return; }
+  el.classList.remove('sheet');
+  const hb = host.getBoundingClientRect(), sb = stage.getBoundingClientRect(), gb = g.getBoundingClientRect();
+  const pw = el.offsetWidth, ph = el.offsetHeight;
+  const sl = sb.left - hb.left, st = sb.top - hb.top;
+  let left = gb.right - hb.left + 12;
+  if (left + pw > sl + sb.width - 10) left = gb.left - hb.left - pw - 12;
+  if (left < sl + 10) left = Math.max(sl + 10, sl + sb.width - pw - 10);
+  let top = gb.top - hb.top + gb.height / 2 - ph / 2;
+  top = Math.max(st + 10, Math.min(top, st + sb.height - ph - 10));
+  el.style.left = left + 'px'; el.style.top = top + 'px';
+}
+
+/* ================= render: side panel ================= */
+function renderSide() {
+  const el = $('#sidePane');
+  const m = ui.mode;
+  if (m === 'CURRENT' || m === 'HISTORICAL') el.innerHTML = positionPanel();
+  else if (m === 'FARM_WALK') el.innerHTML = walkPanel();
+  else if (m === 'CSV') el.innerHTML = csvPanel();
+  else if (m === 'TARGETS') el.innerHTML = targetsPanel();
+  else if (m === 'EDIT_PROPS' || m === 'EDIT_GEOM') el.innerHTML = editPanel();
+  const w = $('#wedge');
+  if (w) drawWedge(w);
+  if (m === 'FARM_WALK') updateWalkSummary();
+  if (m === 'CSV') updateCsvState();
+}
+
+function posSelect(curHist, disabled) {
+  const vw = validWalks();
+  return `<label class="possel">View
+    <select id="posSel" aria-label="Choose Current Position or a previous farm walk" ${disabled ? 'disabled title="Finish or cancel what you’re doing first"' : ''}>
+      <option value="">Current Position</option>
+      <optgroup label="Farm walks (read-only)">
+        ${vw.map(w => `<option value="${w.id}" ${curHist === w.id ? 'selected' : ''}>${fmtDL(w.date)} · ${walkCoverCount(w.id)} paddocks measured</option>`).join('')}
+      </optgroup>
+    </select></label>`;
+}
+
+function positionPanel() {
+  const pos = position();
+  const hist = pos.kind === 'historical';
+  const toolbar = `<div class="side-toolbar side-nav"><span class="spacer"></span><button class="secnav" data-act="records">${ICON.archive}Pasture &amp; Feed Records →</button></div>
+    <div class="side-actions">
+    ${hist ? '<span class="muted" style="font-size:13px">Recording is turned off while viewing a past farm walk.</span>' : `
+    <button class="btn tool" data-act="mode-walk">${ICON.walk}Farm walk</button>
+    <button class="btn tool" data-act="mode-csv">${ICON.csv}Import CSV</button>
+    <button class="btn tool" data-act="mode-targets">${ICON.target}Set targets</button>`}
+    </div>`;
+  const stats = `<div class="stats">
+    <div class="stat"><div class="k">Average cover</div><div class="v">${pos.avgCover != null ? fmtN(pos.avgCover) : '—'}</div><div class="u">kg DM/ha, paddocks in wedge</div></div>
+    <div class="stat"><div class="k">Average growth</div><div class="v">${pos.avgGrowth != null ? fmtN(pos.avgGrowth) : '—'}</div><div class="u">kg DM/ha/day, where known</div></div>
+    <div class="stat"><div class="k">Grazing area</div><div class="v">${sum(pos.rows.filter(r => r.state !== 'OUT'), r => r.area).toFixed(1)}</div><div class="u">ha in rotation${pos.out.length ? ` · ${pos.out.length} paddock${pos.out.length === 1 ? '' : 's'} out` : ''}</div></div>
+  </div>`;
+  const inRotN = hist ? pos.rows.filter(r => r.state !== 'OUT').length : pos.inRot.length;
+  const exN = pos.excluded.length;
+  const meta = hist
+    ? `${pos.wedge.length} paddocks measured in this walk${exN ? ` · ${exN} not measured` : ''}`
+    : `${pos.wedge.length} of ${inRotN} in-rotation paddocks shown${exN ? ` · ${exN} excluded: no current cover` : ''}`;
+  const wedge = `<section class="block"><div class="block-head"><h2>Feed wedge</h2><span class="meta">${meta}</span></div><div class="wedge" id="wedge"></div>
+    <p class="muted" style="margin:0;font-size:12px">The diagonal target line runs from your pre-grazing target down to your post-grazing residual. Bars above the line point to a feed surplus, bars below it to a deficit.</p></section>`;
+  return `${toolbar}<div class="panel">${stats}${wedge}${positionTable(pos)}</div>`;
+}
+
+function positionTable(pos) {
+  const hist = pos.kind === 'historical';
+  const {key, dir} = ui.sort;
+  const val = r => ({
+    paddock: labelOf(r.p).padStart(4, '0'), cover: r.cover?.value, date: r.cover?.date, source: srcLabel(r.cover),
+    growth: r.growth?.rate, area: r.area, avail: r.avail
+  })[key];
+  const sorted = [...pos.wedge].sort((a, b) => {
+    const x = val(a), y = val(b);
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * dir;
+  });
+  const th = (k, t, right) => `<th class="${right ? 'r' : ''}"><button data-act="sort" data-key="${k}">${t}${key === k ? (dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`;
+  const row = r => {
+    const b = band(r.state, r.cover?.value);
+    const g = growthText(r.growth);
+    return `<tr class="clickable${r.p.id === ui.selectedId ? ' is-sel' : ''}" data-act="select" data-id="${r.p.id}">
+      <td><i class="dot" style="background:${b.fill === 'url(#hatch)' ? 'var(--hatch-bg)' : b.fill}"></i>${esc(r.p.name)}</td>
+      <td class="r">${r.cover ? fmtN(r.cover.value) : '<span class="una">—</span>'}</td>
+      <td class="r">${r.area.toFixed(2)}</td>
+      <td class="r">${r.avail != null ? fmtN(r.avail) : '<span class="una">—</span>'}</td>
+      <td class="r">${g ?? '<span class="una" title="Unavailable">n/a</span>'}</td>
+      <td>${r.cover ? fmtD(r.cover.date) : '<span class="una">—</span>'}</td>
+      <td ${r.cover ? `title="${esc(coverContext(r.cover))}"` : ''}>${r.cover ? esc(srcLabel(r.cover)) : '<span class="una">—</span>'}</td></tr>`;
+  };
+  let rest = '';
+  if (pos.excluded.length) rest += `<tr class="sub"><td colspan="7">${hist ? 'NOT MEASURED IN THIS WALK' : 'IN ROTATION · NO CURRENT COVER'}</td></tr>` + pos.excluded.sort((a, b) => a.p.walkOrder - b.p.walkOrder).map(row).join('');
+  if (pos.out.length) rest += `<tr class="sub"><td colspan="7">OUT OF ROTATION</td></tr>` + pos.out.sort((a, b) => a.p.walkOrder - b.p.walkOrder).map(row).join('');
+  return `<section class="block"><div class="block-head"><h2>${hist ? 'Farm walk covers' : 'Current Position table'}</h2><span class="meta">Covers kg DM/ha · Area ha · Available feed kg DM · Growth kg DM/ha/day</span></div>
+    <div class="tablewrap"><table class="tbl"><thead><tr>
+      ${th('paddock', 'Paddock')}${th('cover', 'Current cover', 1)}${th('area', 'Area', 1)}${th('avail', 'Available feed', 1)}${th('growth', 'Growth rate', 1)}${th('date', 'Cover date')}${th('source', 'Cover source')}
+    </tr></thead><tbody>${sorted.map(row).join('')}${rest}</tbody></table></div></section>`;
+}
+
+function drawWedge(el) {
+  const pos = position();
+  const rows = pos.wedge;
+  const W = Math.max(280, el.clientWidth || 600), H = 250;
+  const L = 46, R = 10, T = 16, B = 44;
+  const {pre, post} = db.farm;
+  if (!rows.length) { el.innerHTML = `<div class="note">No paddocks with a current cover to show yet.</div>`; return; }
+  const maxV = Math.ceil(Math.max(pre + 300, ...rows.map(r => r.cover.value)) / 500) * 500;
+  const y = v => T + (H - T - B) * (1 - v / maxV);
+  const bw = (W - L - R) / rows.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Feed wedge: paddock covers from highest to lowest">`;
+  for (let v = 0; v <= maxV; v += 500) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>` + (v % 1000 === 0 ? `<text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${fmtN(v)}</text>` : '');
+  rows.forEach((r, i) => {
+    const b = band(r.state, r.cover.value);
+    const x = L + i * bw + Math.min(2, bw * 0.12);
+    const w = Math.max(1, bw - Math.min(4, bw * 0.24));
+    s += `<rect class="bar${r.p.id === ui.selectedId ? ' is-sel' : ''}" data-act="select" data-id="${r.p.id}" x="${x}" y="${y(r.cover.value)}" width="${w}" height="${y(0) - y(r.cover.value)}" rx="2" style="fill:${b.fill}"><title>${esc(r.p.name)}: ${fmtN(r.cover.value)} kg DM/ha</title></rect>`;
+    const lx = L + i * bw + bw / 2;
+    if (bw >= 15) s += `<text x="${lx}" y="${y(0) + 13}" text-anchor="middle">${esc(labelOf(r.p))}</text>`;
+    else if (i % 2 === 0) s += `<text x="${lx}" y="${y(0) + 13}" text-anchor="middle">${esc(labelOf(r.p))}</text>`;
+  });
+  const x0 = L, x1 = W - R;
+  s += `<line class="target-line" x1="${x0}" y1="${y(pre)}" x2="${x1}" y2="${y(post)}"/>`;
+  s += `<circle cx="${x0}" cy="${y(pre)}" r="3.5" style="fill:var(--brand)"/><circle cx="${x1}" cy="${y(post)}" r="3.5" style="fill:var(--brand)"/>`;
+  s += `<text class="target-lab" x="${x0 + 6}" y="${y(pre) - 7}">Pre-grazing target ${fmtN(pre)}</text>`;
+  s += `<text class="target-lab" x="${x1 - 2}" y="${y(post) - 9}" text-anchor="end">Residual ${fmtN(post)}</text>`;
+  s += `<text x="${L}" y="${H - 8}">Paddocks, highest cover to lowest</text><text x="12" y="${T + 2}" style="font-weight:600">kg DM/ha</text></svg>`;
+  el.innerHTML = s;
+}
+
+/* ---------- farm walk entry ---------- */
+function walkPanel() {
+  const today = TODAY();
+  const rows = activePaddocks().filter(p => rotationInfo(p.id, today).inRot).sort((a, b) => a.walkOrder - b.walkOrder);
+  return `<div class="panel">
+    <div class="panel-head"><h2>New farm walk</h2><button class="btn ghost" data-act="back-current">Cancel</button></div>
+    <p class="muted" style="margin:0">Enter the covers you have, in walk order. Leave a paddock blank if you didn’t measure it.</p>
+    <label class="field" style="max-width:220px">Walk date<input type="date" id="walkDate" value="${today}" max="${today}"></label>
+    <div class="tablewrap"><table class="tbl entry"><thead><tr><th>Walk order</th><th>Paddock</th><th class="r">Area (ha)</th><th class="r">Cover (kg DM/ha)</th></tr></thead><tbody>
+      ${rows.map(p => `<tr data-id="${p.id}"><td>${p.walkOrder}</td><td>${esc(p.name)}</td><td class="r">${areaAt(p, today).toFixed(2)}</td><td class="r"><input type="number" inputmode="numeric" class="walkin" data-id="${p.id}" min="${COVER_MIN}" max="${COVER_MAX}" step="10" aria-label="Cover for ${esc(p.name)}"></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="stickyfoot">
+      <div id="walkSummary" class="muted"></div>
+      <label class="check"><input type="checkbox" id="walkConfirm"> These covers are a farm walk: a whole-farm assessment on this date.</label>
+      <div class="row end"><button class="btn ghost" data-act="back-current">Cancel</button><button class="btn primary" id="walkSave" data-act="walk-save" disabled>Save farm walk</button></div>
+    </div></div>`;
+}
+function readWalkEntry() {
+  const vals = [], bad = [];
+  $$('.walkin').forEach(i => {
+    const v = i.value.trim();
+    i.classList.remove('bad');
+    if (!v) return;
+    const n = Number(v);
+    if (!isFinite(n) || n < COVER_MIN || n > COVER_MAX) { bad.push(i.dataset.id); i.classList.add('bad'); return; }
+    vals.push({pid: i.dataset.id, value: Math.round(n)});
+  });
+  return {vals, bad};
+}
+function updateWalkSummary() {
+  const {vals, bad} = readWalkEntry();
+  const total = $$('.walkin').length;
+  const missing = total - vals.length;
+  const el = $('#walkSummary');
+  let t = `<b>${vals.length}</b> of ${total} in-rotation paddocks entered.`;
+  if (vals.length < 3) t += ` <span class="errtext">A farm walk needs at least 3 paddock covers.</span>`;
+  else if (missing) t += `<div class="warnbox" style="margin-top:8px">${ICON.warn}<div>${missing} in-rotation paddock${missing === 1 ? '' : 's'} will have no current cover after this walk. Earlier covers aren’t carried forward.</div></div>`;
+  if (bad.length) t += `<div class="errtext">Covers must be between ${fmtN(COVER_MIN)} and ${fmtN(COVER_MAX)} kg DM/ha. Check the highlighted boxes.</div>`;
+  el.innerHTML = t;
+  $('#walkSave').disabled = !(vals.length >= 3 && !bad.length && $('#walkConfirm').checked && $('#walkDate').value);
+}
+function saveWalk(date, vals, source) {
+  const before = baselineWalk();
+  const w = {id: uid('fw'), date, confirmed: true, source, created: Date.now()};
+  db.walks.push(w);
+  for (const v of vals) db.covers.push({id: uid('cv'), pid: v.pid, date, value: v.value, source, walkId: w.id, eventId: null, created: Date.now(), updated: null});
+  saveDB();
+  const after = baselineWalk();
+  ui.mode = 'CURRENT'; ui.csv = null; ui.focusId = null;
+  renderAll();
+  toast(after && after.id === w.id
+    ? `Farm walk saved · ${vals.length} paddocks. Current Position is now based on ${fmtD(date)}.`
+    : `Farm walk saved · ${vals.length} paddocks. The later walk on ${fmtD(before?.date)} is still your Current Position baseline.`);
+}
+
+/* ---------- CSV import ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === ';' || c === '\t') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(c => c));
+}
+function parseDateLoose(s) {
+  if (!s) return null; s = s.trim();
+  let m, y, mo, d;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/))) { d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += 2000; }
+  else if ((m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})$/))) { d = +m[1]; mo = MON.findIndex(x => m[2].toLowerCase().startsWith(x.toLowerCase())) + 1; y = +m[3]; }
+  else return null;
+  if (!mo || mo > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getMonth() !== mo - 1) return null;
+  return isoOf(dt);
+}
+function matchPaddock(raw) {
+  const lc = raw.toLowerCase().trim();
+  const short = lc.replace(/^(paddock|pdk|pad|p)\s*[-#]?\s*/, '').trim();
+  return activePaddocks().find(p => p.name.toLowerCase() === lc || labelOf(p).toLowerCase() === short) || null;
+}
+function analyseCSV(text) {
+  const rows = parseCSV(text);
+  let hi = rows.findIndex(r => r.some(c => /paddock/i.test(c)) && r.some(c => /cover/i.test(c)));
+  let pCol = 0, cCol = 1, dCol = -1, start = 0;
+  if (hi >= 0) { const h = rows[hi]; pCol = h.findIndex(c => /paddock/i.test(c)); cCol = h.findIndex(c => /cover/i.test(c)); dCol = h.findIndex(c => /date/i.test(c)); start = hi + 1; }
+  let detected = null;
+  for (let i = 0; i < (hi >= 0 ? hi : 0) && !detected; i++) {
+    if (rows[i].some(c => /date/i.test(c))) for (const c of rows[i]) { const d = parseDateLoose(c); if (d) { detected = d; break; } }
+  }
+  if (!detected && dCol >= 0) for (let i = start; i < rows.length && !detected; i++) detected = parseDateLoose(rows[i][dCol] || '');
+  const today = TODAY(), seen = new Set();
+  const items = rows.slice(start).map(r => {
+    const raw = r[pCol] ?? '', cr = (r[cCol] ?? '').replace(/[,\s]/g, '');
+    const p = matchPaddock(raw), v = Number(cr);
+    let status = 'ok';
+    if (!p) status = 'Unknown paddock';
+    else if (!rotationInfo(p.id, today).inRot) status = 'Out of rotation';
+    else if (!cr || !isFinite(v) || v < COVER_MIN || v > COVER_MAX) status = 'Cover not valid';
+    else if (seen.has(p.id)) status = 'Duplicate';
+    if (status === 'ok') seen.add(p.id);
+    return {raw, coverRaw: r[cCol] ?? '', p, value: Math.round(v), status};
+  });
+  return {items, detected};
+}
+function sampleCSV() {
+  const pos = currentPosition();
+  const today = TODAY();
+  const rnd = mulberry32(Date.now() % 100000);
+  const d = parseISO(today);
+  let lines = [`Farm walk export,${db.farm.name}`, `Walk date,${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`, `Paddock,Cover (kg DM/ha)`];
+  const inRot = pos.rows.filter(r => r.state !== 'OUT').sort((a, b) => a.p.walkOrder - b.p.walkOrder);
+  inRot.forEach((r, i) => {
+    if (i === 6 || i === 17) return;
+    const base = r.cover ? r.cover.value + 58 * Math.max(1, daysBetween(r.cover.date, today)) : 2200 + rnd() * 500;
+    lines.push(`${labelOf(r.p)},${Math.round((base + (rnd() - 0.5) * 160) / 10) * 10}`);
+  });
+  lines.push('Paddock 31,2480');
+  return lines.join('\n');
+}
+function csvPanel() {
+  const c = ui.csv;
+  let body = `<div class="drop" id="drop">
+      <b>Choose a CSV file with your farm walk covers</b>
+      <span class="muted" style="font-size:12.5px">One row per paddock, with a Paddock column and a Cover column (kg DM/ha). A walk date is optional.</span>
+      <div class="row" style="justify-content:center"><label class="btn primary" for="csvFile">${ICON.csv}Choose file</label><input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden>
+      <button class="btn" data-act="csv-sample">Try a sample file</button></div>
+    </div>`;
+  if (c) {
+    const a = c.analysis;
+    const ok = a.items.filter(i => i.status === 'ok');
+    const skipped = a.items.length - ok.length;
+    body = `<div class="row" style="justify-content:space-between"><div><b>${esc(c.fileName)}</b> <span class="muted">· ${a.items.length} rows · ${ok.length} ready to import${skipped ? ` · ${skipped} skipped` : ''}</span></div><button class="btn sm ghost" data-act="csv-clear">Choose a different file</button></div>
+    <div class="card" style="box-shadow:none">
+      <h3>1. Check the walk date</h3>
+      ${a.detected ? `<div class="note">The file says this walk was on <b>${fmtDL(a.detected)}</b>. Check that’s right before saving.</div>` : `<div class="note">No walk date was found in the file. Enter the date the covers were measured.</div>`}
+      <label class="field" style="max-width:220px">Walk date<input type="date" id="csvDate" value="${c.date || ''}" max="${TODAY()}"></label>
+      <label class="check"><input type="checkbox" id="csvDateOk" ${c.dateOk ? 'checked' : ''}> I’ve checked the walk date.</label>
+    </div>
+    <div class="block"><div class="block-head"><h2 style="font-size:14.5px">2. Review the covers</h2></div>
+      <div class="tablewrap"><table class="tbl"><thead><tr><th>In file</th><th>Matched paddock</th><th class="r">Cover</th><th>Status</th></tr></thead><tbody>
+        ${a.items.map(i => `<tr><td>${esc(i.raw)}</td><td>${i.p ? esc(i.p.name) : '<span class="una">—</span>'}</td><td class="r">${esc(i.coverRaw)}</td><td>${i.status === 'ok' ? '<span class="chip ok">Will import</span>' : `<span class="chip bad">Skipped: ${esc(i.status.toLowerCase())}</span>`}</td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="stickyfoot">
+      <div id="csvSummary"></div>
+      <label class="check"><input type="checkbox" id="csvConfirm" ${c.confirmed ? 'checked' : ''}> These records are a farm walk: a whole-farm assessment on this date.</label>
+      <div class="row end"><button class="btn ghost" data-act="back-current">Cancel</button><button class="btn primary" id="csvSave" data-act="csv-save" disabled>Import farm walk</button></div>
+    </div>`;
+  }
+  return `<div class="panel"><div class="panel-head"><h2>Import farm walk from CSV</h2><button class="btn ghost" data-act="back-current">Cancel</button></div>${body}</div>`;
+}
+function updateCsvState() {
+  const c = ui.csv; if (!c) return;
+  const ok = c.analysis.items.filter(i => i.status === 'ok');
+  const inRotN = activePaddocks().filter(p => rotationInfo(p.id, TODAY()).inRot).length;
+  const missing = inRotN - ok.length;
+  let t = '';
+  if (ok.length < 3) t = `<span class="errtext">Only ${ok.length} usable cover${ok.length === 1 ? '' : 's'}. A farm walk needs at least 3.</span>`;
+  else if (missing > 0) t = `<div class="warnbox">${ICON.warn}<div>${missing} in-rotation paddock${missing === 1 ? '' : 's'} will have no current cover after this import.</div></div>`;
+  $('#csvSummary').innerHTML = t;
+  $('#csvSave').disabled = !(ok.length >= 3 && c.date && c.dateOk && c.confirmed);
+}
+function loadCsvText(name, text) {
+  const analysis = analyseCSV(text);
+  ui.csv = {fileName: name, text, analysis, date: analysis.detected || '', dateOk: false, confirmed: false};
+  renderSide();
+}
+
+/* ---------- targets ---------- */
+function targetsPanel() {
+  return `<div class="panel">
+    <div class="panel-head"><h2>Set targets</h2><button class="btn ghost" data-act="back-current">Cancel</button></div>
+    <form class="form" id="targetsForm" novalidate style="max-width:440px">
+      <label class="field">Pre-grazing target (kg DM/ha)<input type="number" id="tPre" inputmode="numeric" step="50" value="${db.farm.pre}"><span class="help">The cover you aim to graze at. Shown as a line on the feed wedge and used to shade the map. It never changes your recorded covers.</span></label>
+      <label class="field">Post-grazing residual target (kg DM/ha)<input type="number" id="tPost" inputmode="numeric" step="50" value="${db.farm.post}"><span class="help">The cover you aim to leave behind. It is the starting value when you record grazing or cutting, and the line used to work out available feed.</span></label>
+      <div class="errtext" id="tErr"></div>
+      <div class="row"><button class="btn primary" type="submit">Save targets</button><button class="btn ghost" type="button" data-act="back-current">Cancel</button></div>
+    </form>
+    <div class="note">These are farm-wide. Historical Positions are shaded with whatever targets are set now.</div></div>`;
+}
+
+/* ---------- edit farm ---------- */
+function editPanel() {
+  const today = TODAY();
+  const act = activePaddocks().sort((a, b) => a.walkOrder - b.walkOrder);
+  const retired = db.paddocks.filter(p => p.status === 'retired');
+  if (ui.mode === 'EDIT_GEOM') {
+    const p = pmap()[ui.selectedId];
+    return `<div class="panel">
+      <div class="panel-head"><h2>Edit boundaries</h2><button class="btn primary" data-act="geom-done">Done</button></div>
+      ${p && p.status === 'active' ? `<div class="card" style="box-shadow:none"><h3>${esc(p.name)}</h3>
+        <dl class="facts"><dt>Area</dt><dd><span id="geomArea">${areaAt(p, today).toFixed(2)}</span> <small>ha, calculated from the map</small></dd><dt>Walk order</dt><dd>${p.walkOrder}</dd></dl>
+        <div class="note">Drag a white corner handle on the map to adjust the fence line. Neighbouring paddocks that share the corner move with it. Small boundary changes keep the paddock and its history.</div>
+        <div class="row"><button class="btn" data-act="split" data-k="0">Split left/right</button><button class="btn" data-act="split" data-k="1">Split top/bottom</button></div>
+        <div class="note">Splitting creates two new paddocks with no cover yet. ${esc(p.name)} is retired and keeps its own history.</div></div>`
+      : `<div class="note">Select a paddock on the map to adjust its boundary or split it.</div>`}
+      <p class="muted" style="margin:0;font-size:12.5px">Area is never typed in. It comes from the mapped boundary, and Available Feed uses the new area straight away. Older farm walks keep using the area that applied at the time.</p>
+    </div>`;
+  }
+  return `<div class="panel">
+    <div class="panel-head"><h2>Edit farm</h2><button class="btn primary" data-act="back-current">Done</button></div>
+    <p class="muted" style="margin:0">Rename paddocks and set walk order. Walk order is the order paddocks appear when you enter a farm walk, and it is shared with the mobile app. It doesn’t change the feed wedge.</p>
+    <div><button class="btn" data-act="geom">${ICON.map}Edit boundaries on the map</button></div>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>Walk order</th><th>Name</th><th class="r">Area (ha)</th><th>Rotation</th></tr></thead><tbody>
+      ${act.map((p, i) => `<tr class="${p.id === ui.selectedId ? 'is-sel' : ''}" data-id="${p.id}"><td><span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm ghost" data-act="wo" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move ${esc(p.name)} earlier">↑</button><button class="btn sm ghost" data-act="wo" data-id="${p.id}" data-d="1" ${i === act.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(p.name)} later">↓</button><span class="num" style="min-width:20px">${p.walkOrder}</span></span></td>
+        <td><input class="cellin" style="width:150px" id="nm_${p.id}" data-rename="${p.id}" value="${esc(p.name)}" aria-label="Name"></td>
+        <td class="r">${areaAt(p, today).toFixed(2)}</td><td>${rotationInfo(p.id, today).inRot ? 'In rotation' : 'Out of rotation'}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${retired.length ? `<div class="block"><div class="block-head"><h2 style="font-size:14px">Retired paddocks</h2><span class="meta">History kept, shown in older farm walks</span></div>
+      <div class="tablewrap"><table class="tbl"><tbody>${retired.map(p => `<tr><td>${esc(p.name)}</td><td>Retired ${fmtDL(p.retired)}</td><td class="r">${db.covers.filter(c => c.pid === p.id).length} cover records</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+  </div>`;
+}
+function renderGeomBar() {
+  const el = $('#geomBar');
+  if (ui.mode !== 'EDIT_GEOM') { el.hidden = true; return; }
+  el.hidden = false;
+  const p = pmap()[ui.selectedId];
+  el.innerHTML = `<span class="grow">${p && p.status === 'active' ? `Editing <b>${esc(p.name)}</b>. Drag a corner to reshape.` : 'Select a paddock to edit its boundary.'}</span><button class="btn sm primary" data-act="geom-done">Done</button>`;
+}
+function ensureTodayVersion(p, today) {
+  const g = geomAt(p, today);
+  if (g.from === today) return g;
+  const v = {from: today, pts: g.pts.map(x => x.slice())};
+  p.geoms.push(v);
+  return v;
+}
+function splitPaddock(pid, k) {
+  const today = TODAY();
+  const p = pmap()[pid];
+  const pts = ptsAt(p, today);
+  const n = pts.length, h = Math.floor(n / 2);
+  const mid = i => { const a = pts[i % n], b = pts[(i + 1) % n]; return [Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2)]; };
+  const i1 = k % n, i2 = (k + h) % n;
+  const A = [mid(i1)], B = [mid(i2)];
+  for (let i = i1 + 1; ; i++) { A.push(pts[i % n]); if (i % n === i2) break; }
+  A.push(mid(i2));
+  for (let i = i2 + 1; ; i++) { B.push(pts[i % n]); if (i % n === i1) break; }
+  B.push(mid(i1));
+  const order = p.walkOrder;
+  db.paddocks.forEach(q => { if (q.status === 'active' && q.walkOrder > order) q.walkOrder += 1; });
+  const mk = (suffix, poly, wo) => ({id: uid('pd'), name: p.name + suffix, walkOrder: wo, status: 'active', created: today, retired: null, geoms: [{from: today, pts: poly}]});
+  const a = mk('a', A, order), b = mk('b', B, order + 1);
+  p.status = 'retired'; p.retired = today;
+  db.paddocks.push(a, b);
+  saveDB();
+  ui.selectedId = a.id;
+  renderAll();
+  toast(`${p.name} split into ${a.name} (${areaAt(a, today).toFixed(2)} ha) and ${b.name} (${areaAt(b, today).toFixed(2)} ha). ${p.name} keeps its history.`);
+}
+
+/* ================= records ================= */
+function recordRows() {
+  const pm = pmap(), r = ui.rec;
+  return db.covers.filter(c => {
+    if (r.from && c.date < r.from) return false;
+    if (r.to && c.date > r.to) return false;
+    if (r.pid && c.pid !== r.pid) return false;
+    if (r.type) {
+      const t = c.walkId ? 'WALK' : (eventById(c.eventId)?.type || '');
+      if (t !== r.type) return false;
+    }
+    return true;
+  }).sort((a, b) => b.date.localeCompare(a.date) || ((pm[a.pid]?.walkOrder || 0) - (pm[b.pid]?.walkOrder || 0)));
+}
+function ledgerRows() {
+  const l = ui.led;
+  return db.feed.filter(t => (!l.from || t.date >= l.from) && (!l.to || t.date <= l.to) && (!l.feedType || t.feedType === l.feedType) && (!l.type || t.type === l.type || (l.type === 'IN' && TX_DIR[t.type] === 'Feed in') || (l.type === 'OUT' && TX_DIR[t.type] === 'Feed out')))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+}
+function renderRecords() {
+  const el = $('#records');
+  const tab = ui.rec.tab;
+  el.innerHTML = `<div class="rec-inner">
+    <div><button class="secnav" data-act="back-current">${ICON.back}Back to Current Position</button></div>
+    <div class="rec-head"><div><div class="eyebrow">Management and archive</div><h1>Pasture &amp; Feed Records</h1></div>
+      <span class="muted" style="font-size:13px">Correct records here. Current Position recalculates from them.</span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="${tab === 'pasture'}" data-act="rec-tab" data-tab="pasture">Pasture</button>
+      <button class="tab" role="tab" aria-selected="${tab === 'feed'}" data-act="rec-tab" data-tab="feed">Supplementary Feed</button>
+    </div>
+    ${ui.exportText ? exportBox() : ''}
+    ${tab === 'pasture' ? pastureTab() : feedTab()}
+  </div>`;
+}
+function exportBox() {
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(ui.exportText.name)}</h3><button class="x" data-act="export-close" aria-label="Close">×</button></div>
+    <p class="muted" style="margin:0">Saving files isn’t available in this view, so here is the export as text. Copy it and paste it into a spreadsheet or a .csv file.</p>
+    <textarea class="export" id="exportText" readonly>${esc(ui.exportText.csv)}</textarea>
+    <div><button class="btn" data-act="export-copy">Copy to clipboard</button></div></div>`;
+}
+function pastureTab() {
+  const r = ui.rec, pm = pmap();
+  const rows = recordRows();
+  const base = baselineWalk();
+  const walks = [...db.walks].sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+  const allP = [...db.paddocks].sort((a, b) => (a.status === b.status ? a.walkOrder - b.walkOrder : a.status === 'active' ? -1 : 1));
+  let am = '';
+  if (r.addMissing) {
+    const w = walkById(r.amWalk) || walks[0];
+    const missing = w ? db.paddocks.filter(p => existedOn(p, w.date) && !db.covers.some(c => c.walkId === w.id && c.pid === p.id)).sort((a, b) => a.walkOrder - b.walkOrder) : [];
+    am = `<div class="card"><div class="row" style="justify-content:space-between"><h3>Add missing covers to a farm walk</h3><button class="x" data-act="am-cancel" aria-label="Close">×</button></div>
+      <label class="field" style="max-width:320px">Farm walk<select id="amWalk">${walks.map(x => `<option value="${x.id}" ${w && x.id === w.id ? 'selected' : ''}>${fmtDL(x.date)} · ${walkCoverCount(x.id)} covers${isValidWalk(x) ? '' : ' (not valid)'}</option>`).join('')}</select></label>
+      ${missing.length ? `<div class="tablewrap"><table class="tbl entry"><thead><tr><th>Paddock</th><th class="r">Cover (kg DM/ha)</th><th>Note</th></tr></thead><tbody>
+        ${missing.map(p => { const later = db.covers.find(c => c.pid === p.id && c.eventId && c.date >= w.date); return `<tr><td>${esc(p.name)}</td><td class="r"><input type="number" class="amin" data-id="${p.id}" min="${COVER_MIN}" max="${COVER_MAX}" step="10" aria-label="Cover for ${esc(p.name)}"></td><td class="muted" style="white-space:normal;font-size:12px">${later ? `A later ${esc(EVENT_LABEL[eventById(later.eventId).type].toLowerCase())} on ${fmtD(later.date)} still sets this paddock’s current cover.` : ''}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <div class="errtext" id="amErr"></div>
+      <div class="row end"><button class="btn ghost" data-act="am-cancel">Cancel</button><button class="btn primary" data-act="am-save">Add covers</button></div>` : `<div class="note">Every paddock already has a cover in this walk.</div>`}
+    </div>`;
+  }
+  const rowHtml = c => {
+    const p = pm[c.pid];
+    const editing = r.editing && r.editing.id === c.id;
+    const ev = c.eventId ? eventById(c.eventId) : null;
+    const coverCell = editing && r.editing.field === 'value'
+      ? `<input class="cellin" id="cellEdit" type="number" step="10" value="${c.value}" data-id="${c.id}" data-field="value">`
+      : `<button class="cellbtn" data-act="cell-edit" data-id="${c.id}" data-field="value" title="Click to correct">${fmtN(c.value)}</button>`;
+    const dateCell = ev
+      ? (editing && r.editing.field === 'date' ? `<input class="cellin" style="width:140px" id="cellEdit" type="date" max="${TODAY()}" value="${c.date}" data-id="${c.id}" data-field="date">` : `<button class="cellbtn" data-act="cell-edit" data-id="${c.id}" data-field="date" title="Click to correct">${fmtDL(c.date)}</button>`)
+      : `<span title="Farm-walk covers take the walk’s date">${fmtDL(c.date)}</span>`;
+    const del = r.confirmDel === c.id
+      ? `<span class="row" style="gap:4px;flex-wrap:nowrap"><span class="muted" style="font-size:12px">Delete${ev ? ' this ' + esc(EVENT_LABEL[ev.type].toLowerCase()) : ''}?</span><button class="pill del solid" data-act="row-del-yes" data-id="${c.id}">${ICON.trash}Delete</button><button class="pill plain" data-act="row-del-no">Keep</button></span>`
+      : `<button class="pill del" data-act="row-del" data-id="${c.id}">${ICON.trash}Delete</button>`;
+    const ctx = coverContext(c);
+    return `<tr><td>${dateCell}</td><td>${esc(p ? p.name : c.pid)}${p && p.status === 'retired' ? ' <span class="chip">retired</span>' : ''}</td><td class="r">${coverCell}</td><td>${esc(srcLabel(c))}</td><td>${ctx === 'Farm walk (not valid)' ? `<span class="chip bad">${esc(ctx)}</span>` : esc(ctx)}</td><td class="r">${del}</td></tr>`;
+  };
+  return `
+    <div class="block"><div class="block-head"><h2>Farm walks</h2><span class="meta">A farm walk needs at least 3 paddock covers to count</span></div>
+      <div class="walkstrip">${walks.map(w => { const n = walkCoverCount(w.id), v = isValidWalk(w); return `<div class="wcard"><b>${fmtDL(w.date)}</b><span class="muted" style="font-size:12px">${n} covers · ${esc(SOURCE_LABEL[w.source])}</span><span class="chips">${v ? '<span class="chip ok">Valid</span>' : '<span class="chip bad">Not valid</span>'}${base && base.id === w.id ? '<span class="chip base">Current baseline</span>' : ''}</span></div>`; }).join('')}</div></div>
+    ${am}
+    <div class="toolbar">
+      <div class="filters">
+        <label class="field">From<input type="date" id="fFrom" value="${r.from}"></label>
+        <label class="field">To<input type="date" id="fTo" value="${r.to}"></label>
+        <label class="field">Record<select id="fType"><option value="">All records</option><option value="WALK" ${r.type === 'WALK' ? 'selected' : ''}>Farm walk</option><option value="GRAZING" ${r.type === 'GRAZING' ? 'selected' : ''}>Grazing</option><option value="CUT_SILAGE_HAY" ${r.type === 'CUT_SILAGE_HAY' ? 'selected' : ''}>Cut silage/hay</option></select></label>
+        <label class="field">Paddock<select id="fPid"><option value="">All paddocks</option>${allP.map(p => `<option value="${p.id}" ${r.pid === p.id ? 'selected' : ''}>${esc(p.name)}${p.status === 'retired' ? ' (retired)' : ''}</option>`).join('')}</select></label>
+        ${r.from || r.to || r.type || r.pid ? '<button class="btn sm ghost" data-act="rec-clear">Clear filters</button>' : ''}
+      </div>
+      <div class="row">${r.addMissing ? '' : `<button class="btn" data-act="rec-addmissing">${ICON.plus}Add missing covers to a farm walk</button>`}<button class="btn primary" data-act="rec-export">${ICON.dl}Export ${rows.length} records (CSV)</button></div>
+    </div>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>Date</th><th>Paddock</th><th class="r">Cover (kg DM/ha)</th><th>Source</th><th>Record</th><th class="r"></th></tr></thead>
+      <tbody>${rows.length ? rows.map(rowHtml).join('') : '<tr><td colspan="6" class="muted">No records match these filters.</td></tr>'}</tbody></table></div>
+    <p class="muted" style="margin:0;font-size:12.5px">One row per pasture-cover record. Click a cover or a grazing/cut date to correct it. The export contains exactly the records shown.</p>`;
+}
+function feedTab() {
+  const l = ui.led, bal = feedBalances();
+  const types = FEED_TYPES.filter(t => bal[t] != null);
+  const rows = ledgerRows();
+  const kind = l.kind, opts = kind === 'IN' ? IN_OPTS : OUT_OPTS;
+  const linked = t => { if (!t.eventId) return ''; const e = eventById(t.eventId); if (!e) return ''; const p = pmap()[e.pid]; return ` · ${EVENT_LABEL[e.type]}, ${p ? p.name : ''}`; };
+  const invCards = types.map(t => {
+    const corr = l.correcting === t;
+    return `<div class="invc"><span class="muted" style="font-weight:600;font-size:12.5px">${esc(t)}</span>
+      ${corr ? `<label class="field">Balance (t DM)<input type="number" step="0.1" id="invNew" value="${(bal[t] / 1000).toFixed(1)}"></label><div class="row"><button class="btn sm primary" data-act="inv-save" data-type="${esc(t)}">Save</button><button class="btn sm ghost" data-act="inv-cancel">Cancel</button></div><span class="help muted" style="font-size:11.5px">Saving records a balance edit for the difference. Past records stay as they are.</span>`
+        : `<span class="v">${fmtT(bal[t])} <span style="font-size:13px;font-weight:600" class="muted">t DM</span></span><div><button class="pill edit" data-act="inv-correct" data-type="${esc(t)}">${ICON.edit}Edit balance</button></div>`}</div>`;
+  }).join('');
+  const txRow = t => {
+    const del = l.confirmDel === t.id
+      ? `<span class="row" style="gap:4px;flex-wrap:nowrap"><button class="pill del solid" data-act="tx-del-yes" data-id="${t.id}">${ICON.trash}Delete</button><button class="pill plain" data-act="tx-del-no">Keep</button></span>`
+      : `<button class="pill del" data-act="tx-del" data-id="${t.id}">${ICON.trash}Delete</button>`;
+    return `<tr><td>${fmtDL(t.date)}</td><td>${esc(TX_DIR[t.type])}</td><td>${esc(TX_DETAIL[t.type])}<span class="muted">${esc(linked(t))}</span></td><td>${esc(t.feedType)}</td><td class="r ${t.qty >= 0 ? 'pos' : 'neg'}">${t.qty >= 0 ? '+' : '−'}${fmtT(Math.abs(t.qty))}</td><td class="muted" style="white-space:normal;min-width:160px">${esc(t.note || '')}</td><td class="r">${del}</td></tr>`;
+  };
+  const today = TODAY();
+  const typeOpt = (v, label) => `<option value="${v}" ${l.type === v ? 'selected' : ''}>${label}</option>`;
+  return `
+    <div class="grid2">
+      <div class="block"><div class="block-head"><h2>Inventory by feed type</h2><span class="meta">Balances come from the records below</span></div><div class="inv">${invCards}</div></div>
+      <div class="card"><div class="row" style="justify-content:space-between"><h3>Record feed</h3>
+        <div class="seg" role="group" aria-label="Feed in or out">${[['IN', 'Feed in'], ['OUT', 'Feed out']].map(([k, t]) => `<button aria-pressed="${kind === k}" data-act="feed-kind" data-kind="${k}">${t}</button>`).join('')}</div></div>
+        <form class="form" id="feedForm" novalidate>
+          <label class="field">${kind === 'IN' ? 'Source' : 'Destination'}<select id="fdSub">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+          <label class="field">Feed type<select id="fdType">${FEED_TYPES.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+          <label class="field">Quantity (t DM)<input type="number" id="fdQty" step="0.1" min="0" inputmode="decimal"></label>
+          <label class="field">Date<input type="date" id="fdDate" value="${today}" max="${today}"></label>
+          <label class="field">Notes (optional)<input type="text" id="fdNote" maxlength="160"></label>
+          <div class="errtext" id="fdErr"></div>
+          <div><button class="btn primary" type="submit">Save ${kind === 'IN' ? 'feed in' : 'feed out'}</button></div>
+        </form></div>
+    </div>
+    <div class="toolbar">
+      <div class="filters">
+        <label class="field">From<input type="date" id="lFrom" value="${l.from}"></label>
+        <label class="field">To<input type="date" id="lTo" value="${l.to}"></label>
+        <label class="field">Feed type<select id="lFeed"><option value="">All feed types</option>${FEED_TYPES.map(t => `<option ${l.feedType === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <label class="field">Record<select id="lType"><option value="">All records</option>
+          <optgroup label="Feed in">${typeOpt('IN', 'All feed in')}${IN_OPTS.map(([v, t]) => typeOpt(v, t)).join('')}</optgroup>
+          <optgroup label="Feed out">${typeOpt('OUT', 'All feed out')}${OUT_OPTS.map(([v, t]) => typeOpt(v, t)).join('')}</optgroup>
+          ${typeOpt('INVENTORY_ADJUSTMENT', 'Balance edits')}</select></label>
+        ${l.from || l.to || l.feedType || l.type ? '<button class="btn sm ghost" data-act="led-clear">Clear filters</button>' : ''}
+      </div>
+      <button class="btn primary" data-act="led-export">${ICON.dl}Export ${rows.length} records (CSV)</button>
+    </div>
+    <div class="tablewrap"><table class="tbl"><thead><tr><th>Date</th><th>Record</th><th>Source / destination</th><th>Feed type</th><th class="r">Quantity (t DM)</th><th>Notes</th><th></th></tr></thead>
+      <tbody>${rows.length ? rows.map(txRow).join('') : '<tr><td colspan="7" class="muted">No records match these filters.</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---------- export ---------- */
+const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+async function exportCSV(name, header, rows) {
+  const csv = [header, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
+  if (downloadsApi) {
+    try { await downloadsApi.save({filename: name, data: csv}); toast(`Exported ${rows.length} rows to ${name}`); return; }
+    catch (e) { if (e && e.code === 'declined') return; }
+  }
+  ui.exportText = {name, csv};
+  renderRecords();
+}
+
+/* ================= actions ================= */
+function selectPaddock(id, fromMap) {
+  ui.selectedId = id; ui.popupMode = 'summary';
+  renderMap(); renderPopup();
+  $$('#sidePane [data-id].is-sel, #sidePane .bar.is-sel').forEach(e => e.classList.remove('is-sel'));
+  $$(`#sidePane tr[data-id="${id}"], #sidePane .bar[data-id="${id}"]`).forEach(e => e.classList.add('is-sel'));
+  if (fromMap && !isNarrow()) {
+    const w = $('#wedge'), side = $('#sidePane');
+    if (w) { const block = w.closest('.block'); const bar = $('#sidePane .side-toolbar'); side.scrollTo({top: Math.max(0, block.offsetTop - (bar ? bar.offsetHeight : 0) - 10), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+  }
+  if (ui.mode === 'EDIT_PROPS') { const i = $('#nm_' + id); if (i) { i.focus({preventScroll: isNarrow()}); } }
+  if (ui.mode === 'EDIT_GEOM') { renderSide(); renderGeomBar(); }
+}
+function setMode(m) {
+  if (ui.mode === 'EDIT_GEOM' && m !== 'EDIT_GEOM' && ui.prevSplit != null) { ui.split = ui.prevSplit; ui.prevSplit = null; }
+  ui.mode = m; ui.popupMode = 'summary'; ui.focusId = null;
+  if (m !== 'CURRENT' && m !== 'HISTORICAL' && m !== 'EDIT_PROPS' && m !== 'EDIT_GEOM') ui.selectedId = null;
+  if (m === 'CURRENT') ui.histWalkId = null;
+  renderAll();
+  if (m !== 'RECORDS') $('#sidePane').scrollTop = 0; else $('#records').scrollTop = 0;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const a = t.dataset.act, id = t.dataset.id;
+  const today = TODAY();
+  switch (a) {
+    case 'zoom-in': if (view.cx == null) applyView(); zoomAt(view.cx, view.cy, 1.5); break;
+    case 'zoom-out': if (view.cx == null) applyView(); zoomAt(view.cx, view.cy, 1 / 1.5); break;
+    case 'zoom-reset': view.k = 1; applyView(); placePopup(); break;
+    case 'theme': theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(theme); try { localStorage.setItem('landfeed.theme', theme); } catch (err) {} if (ui.mode !== 'RECORDS') renderMap(); break;
+    case 'reset': ui.resetConfirm = true; renderReset(); break;
+    case 'reset-no': ui.resetConfirm = false; renderReset(); break;
+    case 'reset-yes': db = buildSeed(today); saveDB(); Object.assign(ui, {resetConfirm: false, selectedId: null, csv: null, exportText: null}); setMode('CURRENT'); toast('Sample data reset.'); break;
+    case 'mode-walk': setMode('FARM_WALK'); break;
+    case 'mode-csv': ui.csv = null; setMode('CSV'); break;
+    case 'mode-targets': setMode('TARGETS'); break;
+    case 'records': ui.exportText = null; setMode('RECORDS'); break;
+    case 'edit-farm': setMode('EDIT_PROPS'); break;
+    case 'back-current': ui.exportText = null; setMode('CURRENT'); break;
+    case 'select': selectPaddock(id); break;
+    case 'sort': { const k = t.dataset.key; ui.sort = ui.sort.key === k ? {key: k, dir: -ui.sort.dir} : {key: k, dir: k === 'paddock' || k === 'source' ? 1 : -1}; renderSide(); break; }
+    case 'pop-close': ui.selectedId = null; renderMap(); renderPopup(); $$('#sidePane .is-sel').forEach(x => x.classList.remove('is-sel')); break;
+    case 'pop-graze': ui.popupMode = 'GRAZING'; renderPopup(); $('#popCover')?.focus(); break;
+    case 'pop-cut': ui.popupMode = 'CUT_SILAGE_HAY'; renderPopup(); $('#popCover')?.focus(); break;
+    case 'pop-rot': ui.popupMode = 'ROTATION'; renderPopup(); break;
+    case 'pop-cancel': ui.popupMode = 'summary'; renderPopup(); break;
+    case 'walk-save': {
+      const {vals} = readWalkEntry(); const date = $('#walkDate').value;
+      if (vals.length >= 3 && date && $('#walkConfirm').checked) saveWalk(date, vals, 'WEB');
+      break;
+    }
+    case 'csv-sample': loadCsvText('sample-farm-walk.csv', sampleCSV()); break;
+    case 'csv-clear': ui.csv = null; renderSide(); break;
+    case 'csv-save': {
+      const c = ui.csv; if (!c) break;
+      const vals = c.analysis.items.filter(i => i.status === 'ok').map(i => ({pid: i.p.id, value: i.value}));
+      if (vals.length >= 3 && c.date && c.dateOk && c.confirmed) saveWalk(c.date, vals, 'CSV_UPLOAD');
+      break;
+    }
+    case 'wo': {
+      const act = activePaddocks().sort((x, y) => x.walkOrder - y.walkOrder);
+      const i = act.findIndex(p => p.id === id), j = i + Number(t.dataset.d);
+      if (i < 0 || j < 0 || j >= act.length) break;
+      const tmp = act[i].walkOrder; act[i].walkOrder = act[j].walkOrder; act[j].walkOrder = tmp;
+      saveDB(); renderSide();
+      break;
+    }
+    case 'geom': ui.prevSplit = ui.split; ui.split = 80; ui.mode = 'EDIT_GEOM'; renderAll(); break;
+    case 'geom-done': ui.mode = 'EDIT_GEOM'; setMode('EDIT_PROPS'); break;
+    case 'split': if (ui.selectedId) splitPaddock(ui.selectedId, Number(t.dataset.k)); break;
+    case 'rec-tab': ui.rec.tab = t.dataset.tab; ui.exportText = null; renderRecords(); break;
+    case 'rec-clear': Object.assign(ui.rec, {from: '', to: '', type: '', pid: ''}); renderRecords(); break;
+    case 'rec-addmissing': ui.rec.addMissing = true; ui.rec.amWalk = ''; renderRecords(); break;
+    case 'am-cancel': ui.rec.addMissing = false; renderRecords(); break;
+    case 'am-save': {
+      const w = walkById($('#amWalk').value);
+      const add = [], bad = [];
+      $$('.amin').forEach(i => { const v = i.value.trim(); if (!v) return; const n = Number(v); if (!isFinite(n) || n < COVER_MIN || n > COVER_MAX) bad.push(i); else add.push({pid: i.dataset.id, value: Math.round(n)}); });
+      if (bad.length) { $('#amErr').textContent = `Covers must be between ${fmtN(COVER_MIN)} and ${fmtN(COVER_MAX)} kg DM/ha.`; break; }
+      if (!add.length) { $('#amErr').textContent = 'Enter at least one cover.'; break; }
+      const wasValid = isValidWalk(w);
+      add.forEach(v => db.covers.push({id: uid('cv'), pid: v.pid, date: w.date, value: v.value, source: 'WEB', walkId: w.id, eventId: null, created: Date.now(), updated: null}));
+      saveDB(); ui.rec.addMissing = false; renderRecords();
+      toast(`Added ${add.length} cover${add.length === 1 ? '' : 's'} to the ${fmtD(w.date)} farm walk.${!wasValid && isValidWalk(w) ? ' It now counts as a valid farm walk.' : ''}`);
+      break;
+    }
+    case 'cell-edit': ui.rec.editing = {id, field: t.dataset.field}; renderRecords(); { const i = $('#cellEdit'); if (i) { i.focus(); i.select?.(); } } break;
+    case 'row-del': ui.rec.confirmDel = id; renderRecords(); break;
+    case 'row-del-no': ui.rec.confirmDel = null; renderRecords(); break;
+    case 'row-del-yes': deleteCover(id); break;
+    case 'rec-export': {
+      const pm = pmap();
+      const rows = recordRows().map(c => [c.date, pm[c.pid]?.name || c.pid, c.value, srcLabel(c), coverContext(c), c.walkId || '', c.eventId || '']);
+      exportCSV(`pasture-cover-records-${today}.csv`, ['Date', 'Paddock', 'Cover (kg DM/ha)', 'Source', 'Record', 'Farm walk ID', 'Event ID'], rows);
+      break;
+    }
+    case 'export-close': ui.exportText = null; renderRecords(); break;
+    case 'export-copy': {
+      const ta = $('#exportText');
+      try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied to clipboard.'), () => { ta.select(); toast('Press Ctrl+C (or Cmd+C) to copy the selected text.'); }); }
+      catch (err) { ta.select(); toast('Press Ctrl+C (or Cmd+C) to copy the selected text.'); }
+      break;
+    }
+    case 'inv-correct': ui.led.correcting = t.dataset.type; renderRecords(); $('#invNew')?.focus(); break;
+    case 'inv-cancel': ui.led.correcting = null; renderRecords(); break;
+    case 'inv-save': {
+      const type = t.dataset.type, v = Number($('#invNew').value);
+      if (!isFinite(v) || v < 0) break;
+      const cur = feedBalances()[type] || 0, target = Math.round(v * 1000), diff = target - cur;
+      if (diff !== 0) db.feed.push({id: uid('tx'), date: today, feedType: type, type: 'INVENTORY_ADJUSTMENT', qty: diff, eventId: null, note: `Balance edited from ${fmtT(cur)} to ${fmtT(target)} t DM`, created: Date.now()});
+      saveDB(); ui.led.correcting = null; renderRecords();
+      toast(diff ? `${type} balance set to ${fmtT(target)} t DM. A balance edit of ${diff > 0 ? '+' : '−'}${fmtT(Math.abs(diff))} t DM was recorded.` : 'Balance unchanged.');
+      break;
+    }
+    case 'feed-kind': ui.led.kind = t.dataset.kind; renderRecords(); break;
+    case 'led-clear': Object.assign(ui.led, {from: '', to: '', feedType: '', type: ''}); renderRecords(); break;
+    case 'led-export': {
+      const pm = pmap();
+      const rows = ledgerRows().map(x => { const e = x.eventId ? eventById(x.eventId) : null; return [x.date, TX_DIR[x.type], TX_DETAIL[x.type], x.feedType, (x.qty / 1000).toFixed(2), e ? `${EVENT_LABEL[e.type]} ${pm[e.pid]?.name || ''}` : '', x.note || '']; });
+      exportCSV(`supplementary-feed-records-${today}.csv`, ['Date', 'Record', 'Source / destination', 'Feed type', 'Quantity (t DM)', 'Linked paddock event', 'Notes'], rows);
+      break;
+    }
+    case 'tx-del': ui.led.confirmDel = id; renderRecords(); break;
+    case 'tx-del-no': ui.led.confirmDel = null; renderRecords(); break;
+    case 'tx-del-yes': db.feed = db.feed.filter(x => x.id !== id); saveDB(); ui.led.confirmDel = null; renderRecords(); toast('Transaction deleted. Inventory recalculated.'); break;
+  }
+});
+
+function deleteCover(id) {
+  const c = db.covers.find(x => x.id === id); if (!c) return;
+  const before = baselineWalk();
+  const pname = pmap()[c.pid]?.name || '';
+  let extra = '';
+  if (c.eventId) {
+    const ev = eventById(c.eventId);
+    const linked = db.feed.filter(x => x.eventId === c.eventId);
+    db.events = db.events.filter(x => x.id !== c.eventId);
+    if (linked.length) { db.feed = db.feed.filter(x => x.eventId !== c.eventId); extra = ' The linked harvest was removed from inventory too.'; }
+    extra = ` ${ev ? EVENT_LABEL[ev.type] : 'Event'} removed.` + extra;
+  }
+  db.covers = db.covers.filter(x => x.id !== id);
+  saveDB();
+  const after = baselineWalk();
+  ui.rec.confirmDel = null;
+  renderRecords();
+  let msg = `Deleted ${pname} cover from ${fmtD(c.date)}.${extra}`;
+  if (c.walkId && before && before.id === c.walkId && (!after || after.id !== before.id)) {
+    msg += ` The ${fmtD(before.date)} walk now has fewer than 3 covers and no longer counts as a farm walk. Current Position now uses ${after ? fmtD(after.date) : 'no farm walk'}.`;
+  }
+  toast(msg);
+}
+
+function commitCellEdit(input) {
+  const c = db.covers.find(x => x.id === input.dataset.id); if (!c) return;
+  const f = input.dataset.field;
+  if (f === 'value') {
+    const n = Number(input.value);
+    if (!isFinite(n) || n < COVER_MIN || n > COVER_MAX) { toast(`Covers must be between ${fmtN(COVER_MIN)} and ${fmtN(COVER_MAX)} kg DM/ha. Nothing changed.`); }
+    else if (Math.round(n) !== c.value) { c.value = Math.round(n); c.updated = Date.now(); saveDB(); toast(`Cover corrected to ${fmtN(c.value)} kg DM/ha. Its original date is kept.`); }
+  } else if (f === 'date') {
+    const d = input.value;
+    if (d && d <= TODAY() && d !== c.date) {
+      c.date = d; c.updated = Date.now();
+      const ev = eventById(c.eventId); if (ev) ev.date = d;
+      db.feed.forEach(x => { if (x.eventId === c.eventId) x.date = d; });
+      saveDB(); toast(`Date corrected to ${fmtDL(d)}.`);
+    }
+  }
+  ui.rec.editing = null;
+  renderRecords();
+}
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const today = TODAY();
+  if (f.id === 'popForm') {
+    const pid = ui.selectedId, p = pmap()[pid];
+    const date = $('#popDate').value;
+    const err = $('#popErr');
+    if (!date || date > today) { err.textContent = 'Choose a date that isn’t in the future.'; return; }
+    if (ui.popupMode === 'ROTATION') {
+      const inRot = rotationInfo(pid, today).inRot;
+      db.events.push({id: uid('ev'), pid, date, type: inRot ? 'MOVE_OUT_OF_ROTATION' : 'MOVE_INTO_ROTATION', created: Date.now()});
+      saveDB(); ui.popupMode = 'summary'; renderMap(); renderSide(); renderPopup();
+      toast(`${p.name} moved ${inRot ? 'out of' : 'into'} rotation from ${fmtD(date)}.`);
+      return;
+    }
+    const v = Number($('#popCover').value);
+    if (!isFinite(v) || v < COVER_MIN || v > COVER_MAX) { err.textContent = `Enter a cover between ${fmtN(COVER_MIN)} and ${fmtN(COVER_MAX)} kg DM/ha.`; return; }
+    const type = ui.popupMode;
+    let harvest = null;
+    if (type === 'CUT_SILAGE_HAY' && $('#popInv').checked) {
+      const q = Number($('#popQty').value);
+      if (!isFinite(q) || q <= 0) { err.textContent = 'Enter the harvested quantity in tonnes of dry matter, or untick “Add harvested feed”.'; return; }
+      harvest = {feedType: $('#popFeedType').value, qty: Math.round(q * 1000)};
+    }
+    const ev = {id: uid('ev'), pid, date, type, created: Date.now()};
+    db.events.push(ev);
+    db.covers.push({id: uid('cv'), pid, date, value: Math.round(v), source: 'GRAZING_OR_CUT', walkId: null, eventId: ev.id, created: Date.now(), updated: null});
+    if (harvest) db.feed.push({id: uid('tx'), date, feedType: harvest.feedType, type: 'HARVEST', qty: harvest.qty, eventId: ev.id, note: '', created: Date.now()});
+    saveDB();
+    ui.popupMode = 'summary';
+    renderMap(); renderSide(); renderPopup();
+    const base = baselineWalk();
+    const shown = base && date < base.date ? ` It’s dated before the ${fmtD(base.date)} farm walk, so it’s kept as history and doesn’t change Current Position.` : ` Cover is now ${fmtN(v)} kg DM/ha.`;
+    toast(`${type === 'GRAZING' ? 'Grazing' : 'Cut'} saved for ${p.name}.${shown}${harvest ? ` ${fmtT(harvest.qty)} t DM of ${harvest.feedType.toLowerCase()} added to inventory.` : ''}`);
+  } else if (f.id === 'targetsForm') {
+    const pre = Number($('#tPre').value), post = Number($('#tPost').value);
+    if (!isFinite(pre) || !isFinite(post) || pre < 1000 || pre > 6000 || post < 500 || post > 4000) { $('#tErr').textContent = 'Enter targets in kg DM/ha: pre-grazing between 1,000 and 6,000, residual between 500 and 4,000.'; return; }
+    if (post >= pre) { $('#tErr').textContent = 'The post-grazing residual needs to be lower than the pre-grazing target.'; return; }
+    db.farm.pre = Math.round(pre); db.farm.post = Math.round(post); saveDB();
+    setMode('CURRENT');
+    toast(`Targets saved · pre-grazing ${fmtN(pre)}, residual ${fmtN(post)} kg DM/ha.`);
+  } else if (f.id === 'feedForm') {
+    const kind = $('#fdSub').value, dirIn = ui.led.kind === 'IN', type = $('#fdType').value, q = Number($('#fdQty').value), date = $('#fdDate').value;
+    const err = $('#fdErr');
+    if (!isFinite(q) || q <= 0) { err.textContent = 'Enter a quantity in tonnes of dry matter.'; return; }
+    if (!date || date > today) { err.textContent = 'Choose a date that isn’t in the future.'; return; }
+    const kg = Math.round(q * 1000), bal = feedBalances()[type] || 0;
+    if (!dirIn && kg > bal) { err.textContent = `That’s more than the ${fmtT(bal)} t DM of ${type.toLowerCase()} in stock. Edit the balance first if stock is higher.`; return; }
+    db.feed.push({id: uid('tx'), date, feedType: type, type: kind, qty: dirIn ? kg : -kg, eventId: null, note: $('#fdNote').value.trim(), created: Date.now()});
+    saveDB(); renderRecords();
+    toast(`${dirIn ? 'Feed in' : 'Feed out'} saved · ${fmtT(kg)} t DM of ${type.toLowerCase()}, ${TX_DETAIL[kind].toLowerCase()}.`);
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'posSel') {
+    if (t.value) { ui.histWalkId = t.value; ui.mode = 'HISTORICAL'; ui.popupMode = 'summary'; renderAll(); }
+    else setMode('CURRENT');
+  } else if (t.id === 'popInv') { $('#popInvFields').hidden = !t.checked; }
+  else if (t.id === 'csvFile' && t.files[0]) {
+    const file = t.files[0];
+    const rd = new FileReader();
+    rd.onload = () => loadCsvText(file.name, String(rd.result));
+    rd.readAsText(file);
+  }
+  else if (t.id === 'csvDate') { ui.csv.date = t.value; updateCsvState(); }
+  else if (t.id === 'csvDateOk') { ui.csv.dateOk = t.checked; updateCsvState(); }
+  else if (t.id === 'csvConfirm') { ui.csv.confirmed = t.checked; updateCsvState(); }
+  else if (t.id === 'walkConfirm' || t.id === 'walkDate') updateWalkSummary();
+  else if (t.dataset.rename) {
+    const p = pmap()[t.dataset.rename], v = t.value.trim();
+    if (!v) { t.value = p.name; return; }
+    if (activePaddocks().some(q => q.id !== p.id && q.name.toLowerCase() === v.toLowerCase())) { t.value = p.name; toast(`Another paddock is already called ${v}.`); return; }
+    if (v !== p.name) { const old = p.name; p.name = v; saveDB(); renderMap(); toast(`${old} renamed to ${v}.`); }
+  }
+  else if (['fFrom', 'fTo', 'fType', 'fPid'].includes(t.id)) { ui.rec[{fFrom: 'from', fTo: 'to', fType: 'type', fPid: 'pid'}[t.id]] = t.value; renderRecords(); }
+  else if (['lFrom', 'lTo', 'lFeed', 'lType'].includes(t.id)) { ui.led[{lFrom: 'from', lTo: 'to', lFeed: 'feedType', lType: 'type'}[t.id]] = t.value; renderRecords(); }
+  else if (t.id === 'amWalk') { ui.rec.amWalk = t.value; renderRecords(); }
+});
+document.addEventListener('input', e => { if (e.target.classList.contains('walkin')) updateWalkSummary(); });
+document.addEventListener('focusin', e => {
+  if (e.target.classList.contains('walkin')) {
+    ui.focusId = e.target.dataset.id;
+    $$('.entry tr.is-focus').forEach(x => x.classList.remove('is-focus'));
+    e.target.closest('tr').classList.add('is-focus');
+    renderMap();
+  }
+});
+document.addEventListener('focusout', e => {
+  if (e.target.id === 'cellEdit') commitCellEdit(e.target);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'cellEdit') {
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+    if (e.key === 'Escape') { ui.rec.editing = null; e.target.id = ''; renderRecords(); }
+    return;
+  }
+  if (e.key === 'Escape' && ui.selectedId && !$('#popup').hidden) { ui.selectedId = null; renderMap(); renderPopup(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('pdk')) { e.preventDefault(); mapSelect(e.target.dataset.id); }
+});
+
+/* map interaction */
+function mapSelect(id) {
+  const m = ui.mode;
+  if (m === 'CURRENT' || m === 'HISTORICAL' || m === 'EDIT_PROPS' || m === 'EDIT_GEOM') selectPaddock(id, true);
+  // farm walk entry, CSV import and targets: the map shows context only and does not drive entry
+}
+const svg = $('#map');
+let pan = null, suppressClick = false;
+svg.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.target.closest('.handle') || view.k <= 1) return;
+  pan = {x0: e.clientX, y0: e.clientY, cx: view.cx, cy: view.cy, moved: false, id: e.pointerId};
+});
+svg.addEventListener('pointermove', e => {
+  if (!pan || drag) return;
+  const dx = e.clientX - pan.x0, dy = e.clientY - pan.y0;
+  if (!pan.moved && Math.hypot(dx, dy) < 5) return;
+  if (!pan.moved) { pan.moved = true; svg.setPointerCapture(pan.id); svg.classList.add('panning'); }
+  const s = 1 / svg.getScreenCTM().a;
+  view.cx = pan.cx - dx * s; view.cy = pan.cy - dy * s;
+  applyView(); placePopup();
+});
+const endPan = () => { if (pan && pan.moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); } pan = null; svg.classList.remove('panning'); };
+svg.addEventListener('pointerup', endPan);
+svg.addEventListener('pointercancel', endPan);
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const P = svgPoint(e);
+  zoomAt(P.x, P.y, e.deltaY < 0 ? 1.2 : 1 / 1.2);
+}, {passive: false});
+svg.addEventListener('click', e => {
+  if (drag || suppressClick) return;
+  const g = e.target.closest('.pdk');
+  if (g) mapSelect(g.dataset.id);
+  else if (ui.selectedId && (ui.mode === 'CURRENT' || ui.mode === 'HISTORICAL')) { ui.selectedId = null; renderMap(); renderPopup(); $$('#sidePane .is-sel').forEach(x => x.classList.remove('is-sel')); }
+});
+let drag = null;
+const svgPoint = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+svg.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.handle');
+  if (!h || ui.mode !== 'EDIT_GEOM') return;
+  e.preventDefault();
+  const today = TODAY(), p = pmap()[ui.selectedId];
+  const orig = ptsAt(p, today)[+h.dataset.i].slice();
+  const affected = [];
+  for (const q of activePaddocks()) {
+    const idx = [];
+    ptsAt(q, today).forEach((pt, k) => { if (Math.abs(pt[0] - orig[0]) < 0.5 && Math.abs(pt[1] - orig[1]) < 0.5) idx.push(k); });
+    if (idx.length) affected.push({q, v: ensureTodayVersion(q, today), idx});
+  }
+  drag = {orig, affected, h, moved: false};
+  svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const P = svgPoint(e), x = Math.round(P.x), y = Math.round(P.y);
+  drag.moved = true;
+  for (const a of drag.affected) {
+    a.idx.forEach(k => { a.v.pts[k] = [x, y]; });
+    const poly = $(`#map .pdk[data-id="${a.q.id}"] polygon`);
+    if (poly) poly.setAttribute('points', a.v.pts.map(p => p.join(',')).join(' '));
+    if (a.q.id === ui.selectedId) { const ring = $('#map .sel-ring'); if (ring) ring.setAttribute('points', a.v.pts.map(p => p.join(',')).join(' ')); const ar = $('#geomArea'); if (ar) ar.textContent = polyArea(a.v.pts).toFixed(2); }
+  }
+  drag.h.setAttribute('cx', x); drag.h.setAttribute('cy', y);
+});
+const endDrag = () => {
+  if (!drag) return;
+  const moved = drag.moved;
+  drag = null;
+  saveDB();
+  renderAll();
+  if (moved) { const p = pmap()[ui.selectedId]; toast(`Boundary updated · ${p.name} is now ${areaAt(p, TODAY()).toFixed(2)} ha. Available feed uses the new area.`); }
+};
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+
+/* resizable split */
+const divider = $('#divider');
+let resizing = false;
+divider.addEventListener('pointerdown', e => { resizing = true; divider.setPointerCapture(e.pointerId); });
+divider.addEventListener('pointermove', e => {
+  if (!resizing) return;
+  const r = $('#workspace').getBoundingClientRect();
+  const pct = Math.max(30, Math.min(85, (e.clientX - r.left) / r.width * 100));
+  ui.split = Math.round(pct * 10) / 10;
+  $('#workspace').style.setProperty('--split', ui.split + '%');
+});
+const endResize = () => { if (!resizing) return; resizing = false; try { if (ui.mode !== 'EDIT_GEOM') localStorage.setItem('landfeed.split', ui.split); } catch (e) {} placePopup(); };
+divider.addEventListener('pointerup', endResize);
+divider.addEventListener('pointercancel', endResize);
+divider.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  ui.split = Math.max(30, Math.min(85, ui.split + (e.key === 'ArrowLeft' ? -3 : 3)));
+  $('#workspace').style.setProperty('--split', ui.split + '%');
+  try { localStorage.setItem('landfeed.split', ui.split); } catch (err) {}
+});
+
+/* redraw wedge + popup on resize */
+let rT;
+new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => { const w = $('#wedge'); if (w) drawWedge(w); placePopup(); }, 60); }).observe($('#sidePane'));
+new ResizeObserver(() => placePopup()).observe($('#mapStage'));
+
+/* drag-and-drop CSV */
+document.addEventListener('dragover', e => { const d = e.target.closest?.('#drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragleave', e => { const d = e.target.closest?.('#drop'); if (d) d.classList.remove('over'); });
+document.addEventListener('drop', e => {
+  const d = e.target.closest?.('#drop'); if (!d) return;
+  e.preventDefault();
+  const file = e.dataTransfer.files[0]; if (!file) return;
+  const rd = new FileReader(); rd.onload = () => loadCsvText(file.name, String(rd.result)); rd.readAsText(file);
+});
+
+matchMedia('(max-width: 900px)').addEventListener('change', () => { if (ui.mode !== 'RECORDS') renderAll(); });
+renderAll();
+})();
+</script>
+
+</body></html>
